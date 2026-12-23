@@ -347,7 +347,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
             $redisResponse = $this->getRedis()->set($key, $value);
             if ($ttl !== self::FOREVER && $ttl >= 0) {
                 /** @todo maybe test return value here too */
-                $this->getRedis()->expire($key, $ttl);
+                $this->expire($key, $ttl);
             }
         } catch (\Throwable $t) {
             $redisResponse = null;
@@ -400,7 +400,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
         }
 
         try {
-            $redisResponse = $this->getRedis()->multipleSet($newValues, $ttl);
+            $redisResponse = $this->mset($newValues, $ttl);
         } catch (\Throwable $t) {
             $this->formatException($t);
             $redisResponse = false;
