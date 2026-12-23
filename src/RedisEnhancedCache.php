@@ -431,16 +431,14 @@ class RedisEnhancedCache extends RedisCache
             $this->throwCLEx();
         }
 
-        $redisResponse = -1;
-
         if ($expirationTime > 0) {
             /**
              * <b>CRITICAL WARNING:</b>
              * Expiration applies to the ENTIRE pool !
              */
-            $redisResponse = $this->getRedis()->expire($pool, $expirationTime);
+            $redisResponse = $this->expire($pool, $expirationTime);
         }
 
-        return ($redisResponse === 1) ? true : false;
+        return $redisResponse;
     }
 }
