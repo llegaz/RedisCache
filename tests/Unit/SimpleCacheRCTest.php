@@ -222,7 +222,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
             ->willReturn([false, false, false])
         ;
         $actuals = $this->cache->getMultiple($keys, $expected);
-        $this->assertIsArray($actuals);
+        $this->assertIsIterable($actuals);
         foreach ($actuals as $key => $actual) {
             $this->assertTrue(in_array($key, $keys));
             $this->assertIsString($actual);
@@ -244,7 +244,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
             ->willReturn(['value1', 'value2', 'value3'])
         ;
         $actuals = $this->cache->getMultiple($keys);
-        $this->assertIsArray($actuals);
+        $this->assertIsIterable($actuals);
         foreach ($actuals as $key => $actual) {
             $this->assertTrue(in_array($key, $keys));
             $this->assertIsString($actual);

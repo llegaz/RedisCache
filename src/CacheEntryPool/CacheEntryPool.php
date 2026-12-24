@@ -230,15 +230,15 @@ class CacheEntryPool implements CacheItemPoolInterface
                     $item->hit();
                 }
             }
-            //$items[] = $item;
-            /**
-             * because of this code (that is wrong IMHO)
-             * https://github.com/php-cache/integration-tests/blob/fb7d78718f1e5bbfd7c63e5c5734000999ac7366/src/CachePoolTest.php#L208C40-L208C44
-             */
-            $items[$key] = $item;
+            $items[] = $item;
         }
 
-        return $items;
+        /** @var array<CacheItemInterface> $items */
+        return (static function () use ($items) {
+            foreach ($items as $item) {
+                yield $item->getKey() => $item;
+            }
+        })();
     }
 
     /**
