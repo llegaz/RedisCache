@@ -64,13 +64,16 @@ class PoolIntegrationTest extends CachePoolTest
      */
     public static function invalidKeys(): array
     {
-        return array_merge(
-            self::invalidArrayKeys(),
-            [
+        return  array_merge(
+            parent::invalidKeys(),
+            array_merge(
+                self::invalidArrayKeys(),
+                [
                 [''],
                 ['key with withespace'],
                 [self::$bigKey]
             ]
+            )
         );
     }
 
@@ -123,6 +126,6 @@ class PoolIntegrationTest extends CachePoolTest
             dump($cache->getRedis()->toString() . ' adapter used.');
         }
 
-        return new SUT($cache);
+        return new SUT($cache->setDoNotUseLaxRuleFlag());
     }
 }

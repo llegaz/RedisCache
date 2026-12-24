@@ -83,6 +83,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
     /** @var bool transform scalars and objects to string (redis compatible) keys */
     protected bool $allKeysToString = false;
+    protected bool $doNotUseLaxRule = false;
 
     public function __construct(
         string $host = RedisClientInterface::DEFAULTS['host'],
@@ -430,14 +431,13 @@ class RedisCache extends RedisAdapter implements CacheInterface
         }
 
         $len = strlen($key);
-
-        // Empty keys are ambiguous
         if (!$len) {
+
             throw new InvalidKeyException('Cache key cannot be empty');
         }
 
-        // Reasonable upper limit for performance
         if ($len > self::MAX_KEY_LENGTH) {
+
             throw new InvalidKeyException(
                 sprintf(
                     'Cache key exceeds maximum length of %d characters (got %d)',
@@ -449,20 +449,27 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
         // Whitespace causes issues in Redis CLI and debugging
         if (preg_match('/\s/', $key)) {
+
             throw new InvalidKeyException('Cache key cannot contain whitespace');
         }
 
-        /**
-         * We filter also common forbidden characters between URL RFC and PSR-6/16 key definition,
-         * that is those 3 chars: <code>\{}</code>, backslash and curly brackets.
-         * We keep square brackets for use in IPv6 based URLs...
-         *
-         */
-        if (preg_match('/[\\\\{}]/', $key)) {
+        if ($this->doNotUseLaxRule) {
+            // enforce PSR specificaiton strictly
+            $regex = '#[{}()/\\\\@:]#';
+        } else {
+            /**
+             * - DEFAULT BEHAVIOR -
+             * We filter also common forbidden characters between URL RFC and PSR-6/16 key definition,
+             * that is those 3 chars: <code>\{}</code>, backslash and curly brackets.
+             * We keep square brackets for use in IPv6 based URLs...
+             *
+             */
+            $regex = '/[\\\\{}]/';
+        }
+        if (preg_match($regex, $key)) {
+
             throw new InvalidKeyException('Cache key cannot contain backslash or curly bracket');
         }
-        // That's it. Redis handles everything else.
-        // We trust you to know what you're doing.
     }
 
     protected function checkKeysValidity(iterable $keys): array
@@ -558,6 +565,13 @@ class RedisCache extends RedisAdapter implements CacheInterface
     public function setAllKeysToStringFlag(bool $keysToString = true): self
     {
         $this->allKeysToString = $keysToString;
+
+        return $this;
+    }
+
+    public function setDoNotUseLaxRuleFlag(bool $doNotUseLaxRule = true): self
+    {
+        $this->doNotUseLaxRule = $doNotUseLaxRule;
 
         return $this;
     }
