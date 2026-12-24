@@ -264,7 +264,11 @@ class RedisCache extends RedisAdapter implements CacheInterface
             }
             $this->formatException($t);
         } finally {
-            return array_combine(array_values($keys), array_values($values));
+            return (static function () use ($keys, $values, $default) {
+                foreach ($keys as $i => $key) {
+                    yield $key => isset($values[$i]) ? $values[$i] : $default ;
+                }
+            })();
         }
     }
 
@@ -386,7 +390,6 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
         try {
             $redisResponse = $this->mset($newValues, $ttl);
-            dump($newValues, $redisResponse);
         } catch (\Throwable $t) {
             $this->formatException($t);
             $redisResponse = false;
@@ -546,13 +549,13 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
     /**
      * this flag enables transformation of all scalars and objects to string (redis compatible) keys
-     * 
+     *
      * @warning In dev mode it means all php-cache tests (like cache/integration-tests) will FAIL !
-     * 
+     *
      * @param bool $keysToString
      * @return self
      */
-    public function setAllKeysToStringFlag(bool $keysToString = true) :self
+    public function setAllKeysToStringFlag(bool $keysToString = true): self
     {
         $this->allKeysToString = $keysToString;
 
