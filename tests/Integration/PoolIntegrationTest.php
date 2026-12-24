@@ -20,6 +20,8 @@ if (!defined('SKIP_INTEGRATION_TESTS')) {
  * @todo Template those very similar <b>integration</b> tests !
  *
  * check @link https://github.com/php-cache/integration-tests
+ *
+ * @todo refactor needed here in accordance with cache-integration (prolly strip all those TE testing)
  */
 class PoolIntegrationTest extends CachePoolTest
 {
