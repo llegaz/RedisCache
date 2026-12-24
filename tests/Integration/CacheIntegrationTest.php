@@ -18,6 +18,8 @@ if (!defined('SKIP_INTEGRATION_TESTS')) {
  * Test PSR-16 implementation
  *
  * check @link https://github.com/php-cache/integration-tests
+ *
+ * @todo refactor needed here in accordance with cache-integration (prolly strip all those TE testing)
  */
 class CacheIntegrationTest extends SimpleCacheTest
 {
@@ -63,12 +65,15 @@ class CacheIntegrationTest extends SimpleCacheTest
     public static function invalidKeys(): array
     {
         return array_merge(
-            self::invalidArrayKeys(),
-            [
+            parent::invalidKeys(),
+            array_merge(
+                self::invalidArrayKeys(),
+                [
                 [''],
                 ['key with withespace'],
                 [self::$bigKey]
             ]
+            )
         );
     }
 
@@ -340,7 +345,7 @@ class CacheIntegrationTest extends SimpleCacheTest
             dump($client->toString() . ' adapter used.');
         }
 
-        return $sut;
+        return $sut->setDoNotUseLaxRuleFlag();
     }
 
 }
