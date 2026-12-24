@@ -20,6 +20,7 @@ if (!defined('SKIP_INTEGRATION_TESTS')) {
  * check @link https://github.com/php-cache/integration-tests
  *
  * @todo refactor needed here in accordance with cache-integration (prolly strip all those TE testing)
+ * @todo don't forget to test/handle states (and states resetting) in Persistent connection (next incoming refactor)
  */
 class CacheIntegrationWithPCTest extends SimpleCacheTest
 {

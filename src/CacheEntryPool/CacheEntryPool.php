@@ -22,6 +22,8 @@ use Psr\Cache\CacheItemPoolInterface;
  *
  * @todo key validation is inconsistent
  * @todo homogenize rework documentation through this package
+ *
+ * @todo rework around deferred items (add / remove / isDeferred)
  * --
  * @todo dig into Redict ? (or just respect Salvatore's vision, see below)
  * @todo dig into Valkey.io
@@ -179,7 +181,6 @@ class CacheEntryPool implements CacheItemPoolInterface
         }
 
         return $item;
-
     }
 
     /**
@@ -297,6 +298,9 @@ class CacheEntryPool implements CacheItemPoolInterface
             $this->deleteItem($item->getKey());
 
             return false;
+        }
+        if ($this->isDeferred($item->getKey())) {
+            unset($this->deferredItems[$item->getKey()]);
         }
 
         $bln = $this->cache->storeToPool([$item->getKey() => $item->get()], $this->poolName);
