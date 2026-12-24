@@ -18,6 +18,8 @@ if (!defined('SKIP_INTEGRATION_TESTS')) {
  * Test PSR-16 implementation with <b>Persistent Connections</b>
  *
  * check @link https://github.com/php-cache/integration-tests
+ *
+ * @todo refactor needed here in accordance with cache-integration (prolly strip all those TE testing)
  */
 class CacheIntegrationWithPCTest extends SimpleCacheTest
 {
@@ -56,20 +58,22 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     }
 
     /**
-     *
-     * Data provider for invalid array keys.
+     * Data provider for invalid cache keys.
      *
      * @return list<array{string}>
      */
     public static function invalidKeys(): array
     {
         return array_merge(
-            self::invalidArrayKeys(),
-            [
+            parent::invalidKeys(),
+            array_merge(
+                self::invalidArrayKeys(),
+                [
                 [''],
                 ['key with withespace'],
                 [self::$bigKey]
             ]
+            )
         );
     }
 
@@ -339,7 +343,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
                $this->assertTrue($client instanceof \LLegaz\Redis\RedisClientInterface);*/
         }
 
-        return $sut;
+        return $sut->setDoNotUseLaxRuleFlag();
     }
 
 }
