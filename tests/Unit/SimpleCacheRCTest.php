@@ -101,7 +101,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         unset($this->cache);
     }
 
-    public function testClearAll()
+    public function testClearAll(): void
     {
         $this->redisClient->expects($this->once())
             ->method('flushall')
@@ -110,7 +110,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertTrue($this->cache->clear(true));
     }
 
-    public function testClear()
+    public function testClear(): void
     {
         $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
@@ -120,7 +120,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertTrue($this->cache->clear());
     }
 
-    public function testDelete()
+    public function testDelete(): void
     {
         $key = 'test';
         $this->integrityCheckCL();
@@ -132,19 +132,19 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertTrue($this->cache->delete($key));
     }
 
-    public function deleteMultiple()
+    public function deleteMultiple(): void
     {
         $keys = ['test1', 'test2', 'test3'];
         $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('del')
             ->with(trim(implode(' ', $keys)))
-            ->willReturn(new Status(3))
+            ->willReturn(new Status('3'))
         ;
         $this->assertTrue($this->cache->deleteMultiple($keys));
     }
 
-    public function testGetInexistant()
+    public function testGetInexistant(): void
     {
         $key = 'do:not:exist';
         $expected = 'default';
@@ -159,7 +159,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertEquals($expected, $actual);
     }
 
-    public function testGetExistant()
+    public function testGetExistant(): void
     {
         /**
          *
@@ -178,7 +178,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertEquals($expected, $actual);
     }
 
-    public function testGetFalse()
+    public function testGetFalse(): void
     {
         $key = 'do:exist';
         $expected = false;
@@ -193,7 +193,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertEquals($expected, $actual);
     }
 
-    public function testGetNull()
+    public function testGetNull(): void
     {
         /**
          *
@@ -212,7 +212,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertEquals($expected, $actual);
     }
 
-    public function testGetMultipleInexistant()
+    public function testGetMultipleInexistant(): void
     {
         $keys = ['do:not:exist1', 'do:not:exist2', 'do:not:exist3'];
         $expected = 'default';
@@ -223,6 +223,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
             ->willReturn([false, false, false])
         ;
         $actuals = $this->cache->getMultiple($keys, $expected);
+        /** @phpstan-ignore-next-line */
         $this->assertIsIterable($actuals);
         foreach ($actuals as $key => $actual) {
             $this->assertTrue(in_array($key, $keys));
@@ -231,7 +232,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         }
     }
 
-    public function testGetMultipleExistant()
+    public function testGetMultipleExistant(): void
     {
         /**
          *
@@ -245,6 +246,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
             ->willReturn(['value1', 'value2', 'value3'])
         ;
         $actuals = $this->cache->getMultiple($keys);
+        /** @phpstan-ignore-next-line */
         $this->assertIsIterable($actuals);
         foreach ($actuals as $key => $actual) {
             $this->assertTrue(in_array($key, $keys));
@@ -253,7 +255,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         }
     }
 
-    public function testHas()
+    public function testHas(): void
     {
         $key = 'test';
         $this->integrityCheckCL();
@@ -265,7 +267,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertTrue($this->cache->has($key));
     }
 
-    public function testHasNot()
+    public function testHasNot(): void
     {
         $key = 'test';
         $this->integrityCheckCL();
@@ -277,7 +279,7 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $this->assertFalse($this->cache->has($key));
     }
 
-    public function testSet()
+    public function testSet(): void
     {
         $key = 'test';
         $this->integrityCheckCL();
