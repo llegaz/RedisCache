@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace LLegaz\Cache\Tests\Unit;
 
-use LLegaz\Cache\Entry\CacheEntry as SUT;
-
 /**
  * Test PSR-6 implementation
  *
  * @author Laurent LEGAZ <laurent@legaz.eu>
  */
-class CacheItemTest extends \PHPUnit\Framework\TestCase
+class CacheItemTest extends CacheEntryTest
 {
-    protected SUT $item;
-
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -25,7 +21,7 @@ class CacheItemTest extends \PHPUnit\Framework\TestCase
      */
     protected function setUp(): void
     {
-
+        parent::setUp();
     }
 
     /**
@@ -33,7 +29,7 @@ class CacheItemTest extends \PHPUnit\Framework\TestCase
      */
     protected function tearDown(): void
     {
-        unset($this->item);
+        parent::tearDown();
     }
 
     /**

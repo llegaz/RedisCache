@@ -32,20 +32,13 @@ class CacheEntry extends AbstractCacheEntry
     public function expiresAfter(int|DateInterval|null $time): static
     {
         if ($time instanceof DateInterval) {
-            $this->ttl = Utils::dateIntervalToSeconds($time);
-        } elseif (is_int($time)) {
-            if ($time <= 0) {
-                $this->ttl = 0;
-            } else {
-                $this->ttl = $time;
-            }
-        } else {
-            // null case
-            $this->ttl = RedisCache::DAY_EXPIRATION_TIME; // 24h
+            $time = Utils::dateIntervalToSeconds($time);
         }
-        $this->setDLC();
 
-        return $this;
+        // null means 24h, negative means already expired
+        $this->ttl = max(0, $time ?? RedisCache::DAY_EXPIRATION_TIME);
+
+        return $this->setDLC();
     }
 
     public function expiresAt(?DateTimeInterface $expiration): static
@@ -60,12 +53,11 @@ class CacheEntry extends AbstractCacheEntry
             // null case
             $this->ttl = RedisCache::DAY_EXPIRATION_TIME; // 24h
         }
+
         /**
          * @todo optimization required here (pass $expiration as parameter)
          */
-        $this->setDLC();
-
-        return $this;
+        return $this->setDLC();
     }
 
     public function get(): mixed
@@ -126,12 +118,14 @@ class CacheEntry extends AbstractCacheEntry
 
     public function getDLC(): ?DateTimeInterface
     {
-        return $this->dlc;
+        return $this->dlc ? clone $this->dlc : null;
     }
 
-    private function setDLC()
+    private function setDLC() : static
     {
         $this->dlc = (new \DateTime((new DateTimeImmutable())->format(DateTimeInterface::ISO8601)))->add(new DateInterval("PT{$this->ttl}S"));
+
+        return $this;
     }
 
 }
