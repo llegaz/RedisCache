@@ -28,7 +28,7 @@
         "symfony/var-dumper": "~6.4",
         "friendsofphp/php-cs-fixer": "~3.3",
         "cache/integration-tests": "dev-master",
-        "phpstan/phpstan": "^2.1"
+        "phpstan/phpstan": "^2.4"
     },
     "suggest": {
         "ext-redis": "^5.3"
