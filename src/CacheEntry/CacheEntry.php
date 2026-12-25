@@ -15,7 +15,7 @@ class CacheEntry extends AbstractCacheEntry
     private string $key;
     private mixed $value = null;
     private bool $isHit = false;
-    private ?int $ttl = -1;
+    private int $ttl = -1;
     private ?DateTimeInterface $dlc = null;
 
     public function __construct(string $key)
