@@ -132,7 +132,7 @@ class SimpleCacheTest extends RedisAdapterTestBase
         $this->predisClient->expects($this->once())
             ->method('del')
             ->with(trim(implode(' ', $keys)))
-            ->willReturn(new Status("3"))
+            ->willReturn(new Status('3'))
         ;
         $this->assertTrue($this->cache->deleteMultiple($keys));
     }
