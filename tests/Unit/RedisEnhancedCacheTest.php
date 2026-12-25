@@ -21,14 +21,14 @@ class RedisEnhancedCacheTest extends SimpleCacheTest
      *
      * that is to say: HMGET
      */
-    public function testFetchFromPool()
+    public function testFetchFromPool(): void
     {
-        $this->assertTrue(true);
+        $this->markTestIncomplete('todo');
     }
 
-    public function testHasInPool()
+    public function testHasInPool(): void
     {
-        $this->assertTrue(true);
+        $this->markTestIncomplete('todo');
     }
 
     /*
