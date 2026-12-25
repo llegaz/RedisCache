@@ -54,7 +54,7 @@ class CacheEntry extends AbstractCacheEntry
             if ((new DateTimeImmutable())->diff($expiration)->invert > 0) {
                 $this->ttl = 0;
             } else {
-                $this->ttl = $expiration->getTimestamp();
+                $this->ttl = $expiration->getTimestamp() - time();
             }
         } else {
             // null case
