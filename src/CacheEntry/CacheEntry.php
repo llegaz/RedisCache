@@ -17,9 +17,7 @@ class CacheEntry extends AbstractCacheEntry
 
     public function __construct(private readonly string $key)
     {
-
     }
-
 
     public function expiresAfter(int|DateInterval|null $time): static
     {
@@ -90,7 +88,12 @@ class CacheEntry extends AbstractCacheEntry
         return $this->expiry !== null && $this->expiry <= new DateTimeImmutable();
     }
 
-    public function getDLC(): ?DateTimeInterface
+    /**
+     * for units (shouldn't be used, use isExpired() instead)
+     *
+     * @return DateTimeInterface|null
+     */
+    public function getExpirationDate(): ?DateTimeInterface
     {
         return $this->expiry;
     }
