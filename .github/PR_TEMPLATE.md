@@ -7,6 +7,7 @@
 -Please check the relevant option(s):
 
 - [ ] 🐛 Bug fix
+- [ ] ✨ New feature
 - [ ] 💥 Breaking change
 - [ ] 📝 Documentation
 - [ ] 🧪 Tests
