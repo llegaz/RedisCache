@@ -152,7 +152,7 @@ class CacheEntryPool implements CacheItemPoolInterface
         $item = null;
         if ($this->isDeferred($key)) {
             $item = clone $this->deferredItems[$key];
-            if ($item->isExpiredFromDLC()) {
+            if ($item->isExpired()) {
                 /**
                  *  if item is expired return it without hit (= miss),
                  *  the item deletion (expiration) in real pool is handled in next commit
@@ -206,7 +206,7 @@ class CacheEntryPool implements CacheItemPoolInterface
             $item = null;
             if ($this->isDeferred($key)) {
                 $item = clone $this->deferredItems[$key];
-                if ($item->isExpiredFromDLC()) {
+                if ($item->isExpired()) {
                     /**
                      *  if item is expired return it without hit (= miss),
                      *  the item deletion (expiration) in real pool is handled in next commit
@@ -256,7 +256,7 @@ class CacheEntryPool implements CacheItemPoolInterface
     public function hasItem(string $key): bool
     {
         if ($this->isDeferred($key)) {
-            if ($this->deferredItems[$key]->isExpiredFromDLC()) {
+            if ($this->deferredItems[$key]->isExpired()) {
                 /**
                  *  if item is expired we should handle the item deletion (expiration)
                  *  from the real pool in a future commit
@@ -404,7 +404,7 @@ class CacheEntryPool implements CacheItemPoolInterface
 
     private function isExpired(CacheEntry $item): bool
     {
-        return !($item instanceof CacheEntry) || $item->getTTL() === 0 || $item->isExpiredFromDLC();
+        return !($item instanceof CacheEntry) || $item->getTTL() === 0 || $item->isExpired();
     }
 
     private function isDeferred(string $key): bool
