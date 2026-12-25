@@ -8,67 +8,55 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use LLegaz\Cache\RedisCache;
-use LLegaz\Cache\Utils;
 
 class CacheEntry extends AbstractCacheEntry
 {
-    private string $key;
     private mixed $value = null;
     private bool $isHit = false;
-    private int $ttl = -1;
-    private ?DateTimeInterface $dlc = null;
+    private ?DateTimeImmutable $expiry = null;
 
-    public function __construct(string $key)
+    public function __construct(private readonly string $key)
     {
-        $this->key = $key;
+
     }
 
-    /**
-     * @todo expiration methods
-     *
-     * @param int|\DateInterval|null $time
-     * @return static
-     */
+
     public function expiresAfter(int|DateInterval|null $time): static
     {
-        if ($time instanceof DateInterval) {
-            $time = Utils::dateIntervalToSeconds($time);
-        }
+        $time ??= RedisCache::DAY_EXPIRATION_TIME;
+        $now = new DateTimeImmutable();
 
-        // null means 24h, negative means already expired
-        $this->ttl = max(0, $time ?? RedisCache::DAY_EXPIRATION_TIME);
+        $this->expiry = $time instanceof DateInterval ? $now->add($time) : $now->modify(sprintf('+%d seconds', max(0, $time)));
 
-        return $this->setDLC();
+        return $this;
     }
 
     public function expiresAt(?DateTimeInterface $expiration): static
     {
-        if ($expiration) {
-            if ((new DateTimeImmutable())->diff($expiration)->invert > 0) {
-                $this->ttl = 0;
-            } else {
-                $this->ttl = $expiration->getTimestamp() - time();
-            }
-        } else {
-            // null case
-            $this->ttl = RedisCache::DAY_EXPIRATION_TIME; // 24h
+        if ($expiration === null) {
+            return $this->expiresAfter(null);
         }
 
-        /**
-         * @todo optimization required here (pass $expiration as parameter)
-         */
-        return $this->setDLC();
-    }
+        $this->expiry = DateTimeImmutable::createFromInterface($expiration);
 
-    public function get(): mixed
-    {
-        return $this->value;
-
+        return $this;
     }
 
     public function getKey(): string
     {
         return $this->key;
+    }
+
+    public function get(): mixed
+    {
+        return $this->value;
+    }
+
+    public function set(mixed $value): static
+    {
+        $this->value = $value;
+
+        return $this;
     }
 
     public function isHit(): bool
@@ -90,42 +78,20 @@ class CacheEntry extends AbstractCacheEntry
         return $this;
     }
 
-    public function set($value): static
-    {
-        $this->value = $value;
 
-        return $this;
-    }
-
-    /**
-     * return TTL in seconds OR unix timestamp
-     *
-     * @return int
-     */
+    /** Remaining seconds, or -1 if no expiration was set */
     public function getTTL(): int
     {
-        return $this->ttl;
+        return $this->expiry === null ? -1 : max(0, $this->expiry->getTimestamp() - time());
     }
 
-    public function isExpiredFromDLC(): bool
+    public function isExpired(): bool
     {
-        if ($this->dlc) {
-            return (new DateTimeImmutable())->diff($this->dlc)->invert > 0;
-        }
-
-        return false;
+        return $this->expiry !== null && $this->expiry <= new DateTimeImmutable();
     }
 
     public function getDLC(): ?DateTimeInterface
     {
-        return $this->dlc ? clone $this->dlc : null;
+        return $this->expiry;
     }
-
-    private function setDLC() : static
-    {
-        $this->dlc = (new \DateTime((new DateTimeImmutable())->format(DateTimeInterface::ISO8601)))->add(new DateInterval("PT{$this->ttl}S"));
-
-        return $this;
-    }
-
 }
