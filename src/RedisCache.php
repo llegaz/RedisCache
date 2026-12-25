@@ -210,17 +210,19 @@ class RedisCache extends RedisAdapter implements CacheInterface
         $this->checkKeyValidity($key);
         $this->begin();
 
+        $toReturn = $default;
         try {
             $value = $this->getRedis()->get($key);
-            if (!is_string($value)) {
-                $toReturn = $default;
-            } else {
+            if (is_string($value)) {
                 $toReturn = $this->setCorrectValue($value);
             }
         } catch (\Throwable $t) {
-            $toReturn = $default;
             $this->formatException($t);
         } finally {
+            if ($toReturn === self::DOES_NOT_EXIST) {
+                $toReturn = $default;
+            }
+
             return $toReturn;
         }
     }
@@ -517,12 +519,10 @@ class RedisCache extends RedisAdapter implements CacheInterface
         try {
             $tmp = @unserialize(trim($value));
         } catch (\Throwable $t) {
+            $tmp = self::DOES_NOT_EXIST;
             $this->formatException($t);
-
-            return self::DOES_NOT_EXIST;
         } finally {
-            // @phpstan-ignore variable.undefined
-            if ($tmp !== false || ($tmp === false && $value === 'b:0;')) {
+            if ($tmp !== false || ($tmp === false && $value === 'b:0;')) { // serialize(false) equivalent
                 $value = $tmp; // if value var wasn't a string affect its original value type to it
             }
 
