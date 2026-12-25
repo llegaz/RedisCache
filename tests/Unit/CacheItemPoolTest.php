@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace LLegaz\Cache\Tests\Unit;
 
 use LLegaz\Cache\Entry\CacheEntry as SUT;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Test PSR-6 implementation
  *
  * @author Laurent LEGAZ <laurent@legaz.eu>
  */
-class CacheItemPoolTest extends \PHPUnit\Framework\TestCase
+class CacheItemPoolTest extends TestCase
 {
     protected SUT $pool;
 
