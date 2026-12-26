@@ -19,13 +19,13 @@ class CacheItemPoolTest extends TestCase
 {
     /**
      *
-     * @var CacheEntryPool default pool
+     * @var \LLegaz\Cache\Pool\CacheEntryPool $pool (default pool)
      */
     protected SUT $pool;
 
     /**
      *
-     * @var CacheEntryPool custom pool
+     * @var \LLegaz\Cache\Pool\CacheEntryPool $customPool
      */
     protected SUT $customPool;
 
@@ -60,7 +60,7 @@ class CacheItemPoolTest extends TestCase
             ->willReturn(new Status('PONG'))
         ;
 
-
+        /** @var RedisEnhancedCache $cache */
         $cache = (new RedisEnhancedCache())->setRedis($predisClient);
         $this->pool = new SUT($cache);
         $this->customPool = new SUT($cache, 'custom name');
@@ -78,12 +78,12 @@ class CacheItemPoolTest extends TestCase
     /**
      * @todo rework deeply tests here
      */
-    public function testGetDefaultPoolName()
+    public function testGetDefaultPoolName(): void
     {
         $this->assertSame('DEFAULT_Cache_Pool', $this->pool->printCachePool());
     }
 
-    public function testGetCustomPoolName()
+    public function testGetCustomPoolName(): void
     {
         $this->assertSame('Cache_Pool_custom_name', $this->customPool->printCachePool());
     }
