@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace LLegaz\Cache;
 
 use LLegaz\Cache\Exception\InvalidKeyException;
-use LLegaz\Cache\Exception\InvalidKeysException;
-use LLegaz\Cache\Exception\InvalidValuesException;
+use LLegaz\Cache\Exception\InvalidArgumentException;
 use LLegaz\Redis\RedisAdapter;
 use LLegaz\Redis\RedisClientInterface;
 /**
@@ -100,10 +99,15 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
     /**
      * Wipes clean the entire cache's keys.
+     * 
+     * @todo prolly rework this (finally block / throw / return. 
+     *       but we also have to rework that integrity system entirely, 
+     *       especially with workers, multi thread and persistent connections states)
      *
-     * @param bool $allDBs
-     * @return bool True on success and false on failure.
-     * @throws LocalIntegrityException
+     * @param bool $allDBs whether to clear all redis dbs or the currently selected only 
+     * @return bool true on success and false on failure.
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function clear(bool $allDBs = false): bool
     {
@@ -111,6 +115,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
             $this->throwCLEx();
         }
 
+        $throwed = null;
         try {
             if ($allDBs) {
                 $redisResponse = $this->getRedis()->flushAll();
@@ -122,11 +127,14 @@ class RedisCache extends RedisAdapter implements CacheInterface
             }
         } catch (\Throwable $t) {
             $redisResponse = null;
-            if ($t instanceof \LLegaz\Redis\Exception\LocalIntegrityException) {
-                throw $t;
-            }
+            $throwed = $t;
             $this->formatException($t);
         } finally {
+            if ($throwed instanceof \LLegaz\Redis\Exception\LocalIntegrityException) {
+
+                throw $throwed;
+            }
+
             return (
                 $redisResponse === true ||
                 ($redisResponse instanceof Status && $redisResponse->getPayload() === 'OK')
@@ -143,8 +151,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
      *
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if the $key string is not a legal value.
-     * @throws LLegaz\Redis\Exception\ConnectionLostException
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function delete(string $key): bool
     {
@@ -171,8 +179,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if $keys is neither an array nor a Traversable,
      *   or if any of the $keys are not a legal value.
-     * @throws LLegaz\Redis\Exception\ConnectionLostException
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function deleteMultiple(iterable $keys): bool
     {
@@ -202,8 +210,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
      *
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if the $key string is not a legal value.
-     * @throws LLegaz\Redis\Exception\ConnectionLostException
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -239,8 +247,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if $keys is neither an array nor a Traversable,
      *   or if any of the $keys are not a legal value.
-     * @throws LLegaz\Redis\Exception\ConnectionLostException
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function getMultiple(iterable $keys, mixed $default = null): iterable
     {
@@ -290,8 +298,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
      *
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if the $key string is not a legal value.
-     * @throws LLegaz\Redis\Exception\ConnectionLostException
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function has(string $key): bool
     {
@@ -321,8 +329,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
      *
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if the $key string is not a legal value.
-     * @throws LLegaz\Redis\Exception\ConnectionLostException
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function set(string $key, mixed $value, null|int|\DateInterval $ttl = self::FOREVER): bool
     {
@@ -338,7 +346,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
                 $ttl = 0;
             }
             $redisResponse = $this->getRedis()->set($key, $value);
-            if ($ttl !== self::FOREVER && $ttl >= 0) {
+            if ($ttl !== self::FOREVER) {
                 /** @todo maybe test return value here too */
                 $this->expire($key, $ttl);
             }
@@ -356,7 +364,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
     /**
      * Persists a set of key => value pairs in the cache, with an optional TTL.
      *
-     * @param iterable               $values A list of key => value pairs for a multiple-set operation.
+     * @param iterable<mixed, mixed>         $values A list of key => value pairs for a multiple-set operation.
      * @param null|int|\DateInterval $ttl    Optional. The TTL value of this item. If no value is sent and
      *                                       the driver supports TTL then the library may set a default value
      *                                       for it or let the driver take care of that.
@@ -366,16 +374,16 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @throws \Psr\SimpleCache\InvalidArgumentException
      *   MUST be thrown if $values is neither an array nor a Traversable,
      *   or if any of the $values are not a legal value.
-     * @throws LLegaz\Redis\Exception\ConnectionLostException
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function setMultiple(iterable $values, null|int|\DateInterval $ttl = self::FOREVER): bool
     {
-        $this->begin();
-        if (!is_array($values) && !($values instanceof \Traversable)) {
-            throw new InvalidValuesException('RedisCache says "invalid keys/values set"');
-        }
+        if (is_countable($values) && !count($values)) {
 
+            throw new InvalidArgumentException('RedisCache says "empty keys/values set"');
+        }
+        $this->begin();
         $newValues = [];
         foreach ($values as $key => $value) {
             if (!is_string($key)) {
@@ -385,7 +393,10 @@ class RedisCache extends RedisAdapter implements CacheInterface
             $newValues[$key] = $value;
         }
         if (!count($newValues)) {
-            throw new InvalidValuesException('RedisCache says "empty keys/values set"');
+
+            throw new InvalidArgumentException(
+                'RedisCache says "empty keys/values set returned after filtering operation"'
+            );
         }
 
         if ($ttl instanceof \DateInterval) {
@@ -408,13 +419,18 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @param string $key
      * @param mixed $value
      * @return void
-     * @throws InvalidArgumentException
+     * @throws \InvalidArgumentException
      */
     protected function checkKeyValuePair(string $key, mixed &$value): void
     {
         $this->checkKeyValidity($key);
         if (!is_string($value)) {
-            $value = serialize($value);
+            try {
+                $value = serialize($value);
+            } catch (\Throwable $t) {
+
+                throw new InvalidArgumentException('RedisCache says "bad value, can\'t serialize it"');
+            }
         }
     }
 
@@ -423,9 +439,9 @@ class RedisCache extends RedisAdapter implements CacheInterface
      *
      * @todo check special cases (or special implementation) when key isn't a string ? (or not)
      *
-     * @param string $key
+     * @param mixed $key
      * @return void
-     * @throws InvalidArgumentException
+     * @throws \InvalidArgumentException
      */
     protected function checkKeyValidity(mixed &$key): void
     {
@@ -475,12 +491,14 @@ class RedisCache extends RedisAdapter implements CacheInterface
         }
     }
 
+    /**
+     * 
+     * @param iterable<mixed> $keys
+     * @return array<string>
+     * @throws \InvalidArgumentException
+     */
     protected function checkKeysValidity(iterable $keys): array
     {
-        if (!is_array($keys) && !($keys instanceof \Traversable)) {
-            throw new InvalidKeysException('RedisCache says "invalid keys"');
-        }
-
         $newKeys = [];
         foreach ($keys as $key) {
             $this->checkKeyValidity($key);
@@ -490,6 +508,12 @@ class RedisCache extends RedisAdapter implements CacheInterface
         return $newKeys;
     }
 
+    /**
+     * 
+     * @param mixed $key
+     * @return string
+     * @throws \InvalidArgumentException
+     */
     private function keyToString(mixed $key): string
     {
         if ($this->allKeysToString) {
@@ -512,19 +536,23 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * or false if not set correctly(empty or null string) but this case
      * <b>SHOULD</b> be handled beforehand
      *
-     * @param mixed $value
+     * @param string $value
      * @return bool
      */
     protected function setCorrectValue(string &$value): mixed
     {
+        /**
+         * @todo refactor to manage allowed classes like:
+         * <code>unserialize($payload, ['allowed_classes' => [User::class, DateTimeImmutable::class]])</code>
+         */
         try {
             $tmp = @unserialize(trim($value));
         } catch (\Throwable $t) {
             $tmp = self::DOES_NOT_EXIST;
             $this->formatException($t);
         } finally {
-            if ($tmp !== false || ($tmp === false && $value === 'b:0;')) { // serialize(false) equivalent
-                $value = $tmp; // if value var wasn't a string affect its original value type to it
+            if ($tmp !== false || $value === 'b:0;') { // 'b:0;' === serialize(false)
+                $value = $tmp;
             }
 
             return $value;
@@ -543,8 +571,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
     /**
      * begin redis communication
      *
-     * @throws LLegaz\Redis\Exception\ConnectionLostException
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     protected function begin(): void
     {
@@ -562,7 +590,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @warning In dev mode it means all php-cache tests (like cache/integration-tests) will FAIL !
      *
      * @param bool $keysToString
-     * @return self
+     * @return static
      */
     public function setAllKeysToStringFlag(bool $keysToString = true): static
     {
@@ -571,6 +599,16 @@ class RedisCache extends RedisAdapter implements CacheInterface
         return $this;
     }
 
+    /**
+     * this flag enables full PSR support (on key constraints),
+     * those PSR rules are relaxed here by default
+     * 
+     * @warning !
+     * @todo prolly switch to <code>setStrictPsrKeys(bool $strict = true)</code> for more readability
+     * 
+     * @param bool $doNotUseLaxRule
+     * @return static
+     */
     public function setDoNotUseLaxRuleFlag(bool $doNotUseLaxRule = true): static
     {
         $this->doNotUseLaxRule = $doNotUseLaxRule;
