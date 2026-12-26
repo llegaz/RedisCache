@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace LLegaz\Cache;
 
-use LLegaz\Cache\Exception\InvalidKeyException;
 use LLegaz\Cache\Exception\InvalidArgumentException;
+use LLegaz\Cache\Exception\InvalidKeyException;
 use LLegaz\Redis\RedisAdapter;
 use LLegaz\Redis\RedisClientInterface;
 /**
@@ -99,12 +99,12 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
     /**
      * Wipes clean the entire cache's keys.
-     * 
-     * @todo prolly rework this (finally block / throw / return. 
-     *       but we also have to rework that integrity system entirely, 
+     *
+     * @todo prolly rework this (finally block / throw / return.
+     *       but we also have to rework that integrity system entirely,
      *       especially with workers, multi thread and persistent connections states)
      *
-     * @param bool $allDBs whether to clear all redis dbs or the currently selected only 
+     * @param bool $allDBs whether to clear all redis dbs or the currently selected only
      * @return bool true on success and false on failure.
      * @throws \LLegaz\Redis\Exception\ConnectionLostException
      * @throws \LLegaz\Redis\Exception\LocalIntegrityException
@@ -116,6 +116,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
         }
 
         $throwed = null;
+
         try {
             if ($allDBs) {
                 $redisResponse = $this->getRedis()->flushAll();
@@ -404,6 +405,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
         }
 
         $redisResponse = false;
+
         try {
             $redisResponse = $this->mset($newValues, $ttl);
         } catch (\Throwable $t) {
@@ -492,7 +494,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
     }
 
     /**
-     * 
+     *
      * @param iterable<mixed> $keys
      * @return array<string>
      * @throws \InvalidArgumentException
@@ -509,7 +511,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
     }
 
     /**
-     * 
+     *
      * @param mixed $key
      * @return string
      * @throws \InvalidArgumentException
@@ -602,10 +604,10 @@ class RedisCache extends RedisAdapter implements CacheInterface
     /**
      * this flag enables full PSR support (on key constraints),
      * those PSR rules are relaxed here by default
-     * 
+     *
      * @warning !
      * @todo prolly switch to <code>setStrictPsrKeys(bool $strict = true)</code> for more readability
-     * 
+     *
      * @param bool $doNotUseLaxRule
      * @return static
      */
