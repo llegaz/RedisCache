@@ -40,7 +40,7 @@ class CacheEntryTest extends TestCase
     }
 
     /**
-     * 
+     *
      * @return array<string, mixed>
      */
     public static function values(): array
@@ -71,7 +71,7 @@ class CacheEntryTest extends TestCase
     }
 
     /**
-     * 
+     *
      * @return array<string, array<int, mixed>>
      */
     public static function durations(): array
@@ -93,7 +93,7 @@ class CacheEntryTest extends TestCase
     }
 
     /**
-     * 
+     *
      * @return array<string, list<DateInterval|int>>
      */
     public static function alreadyExpired(): array
