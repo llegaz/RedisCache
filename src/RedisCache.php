@@ -211,6 +211,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
         $this->begin();
 
         $toReturn = $default;
+
         try {
             $value = $this->getRedis()->get($key);
             if (is_string($value)) {
