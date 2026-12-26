@@ -133,7 +133,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     }
 
     /**
-     * 
+     *
      * @return list<array<mixed>>
      */
     public static function invalidTEKeys(): array
@@ -171,7 +171,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeysSingle
-     * 
+     *
      * @param mixed $key
      */
     #[DataProvider('invalidTEKeysSingle')]
@@ -187,7 +187,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeys
-     * 
+     *
      * @param mixed $key
      */
     #[DataProvider('invalidTEKeys')]
@@ -215,7 +215,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeysSingle
-     * 
+     *
      * @param mixed $key
      */
     #[DataProvider('invalidTEKeysSingle')]
@@ -231,7 +231,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeysSingle
-     * 
+     *
      * @param mixed $key
      */
     #[DataProvider('invalidTEKeysSingle')]
@@ -247,7 +247,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeysSingle
-     * 
+     *
      * @param mixed $key
      */
     #[DataProvider('invalidTEKeysSingle')]
@@ -265,7 +265,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
      * meh ?
      *
      * @dataProvider invalidTEKeys
-     * 
+     *
      * @param mixed $key
      */
     #[DataProvider('invalidTEKeys')]
@@ -293,7 +293,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTtl
-     * 
+     *
      * @param mixed $ttl
      */
     #[DataProvider('invalidTtl')]
@@ -320,7 +320,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTtl
-     * 
+     *
      * @param mixed $ttl
      */
     #[DataProvider('invalidTtl')]

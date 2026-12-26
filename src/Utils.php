@@ -21,7 +21,7 @@ class Utils
     }
 
     /**
-     * 
+     *
      * @param callable $callback
      * @param array<mixed> $params
      * @return string
