@@ -114,7 +114,7 @@ class CacheIntegrationTest extends SimpleCacheTest
      *  more TypeError on single operation method (declared with string arguments)
      * @see Psr\SimpleCache\CacheInterface
      *
-     * @return list<array{string}>
+     * @return list<array{mixed}>
      */
     public static function invalidTEKeysSingle(): array
     {
@@ -137,7 +137,7 @@ class CacheIntegrationTest extends SimpleCacheTest
     /**
      * Type Error keys (psr/cache version 3)
      *
-     * @return list<array{string}>
+     * @return list<array{mixed}>
      */
     public static function invalidTEKeys(): array
     {
@@ -151,7 +151,7 @@ class CacheIntegrationTest extends SimpleCacheTest
     /**
      * @todo replace this by original one (or complete it with closure :shrug:)
      *
-     * @return list<array{string}>
+     * @return list<array{mixed}>
      */
     public static function invalidTtl(): array
     {
@@ -176,9 +176,11 @@ class CacheIntegrationTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeysSingle
+     * 
+     * @param mixed $key
      */
     #[DataProvider('invalidTEKeysSingle')]
-    public function testGetInvalidTEKeys($key)
+    public function testGetInvalidTEKeys($key): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
@@ -190,9 +192,11 @@ class CacheIntegrationTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeys
+     * 
+     * @param mixed $key
      */
     #[DataProvider('invalidTEKeys')]
-    public function testGetMultipleInvalidTEKeys($key)
+    public function testGetMultipleInvalidTEKeys($key): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
@@ -203,21 +207,24 @@ class CacheIntegrationTest extends SimpleCacheTest
         $result = $this->cache->getMultiple(['key1', $key, 'key2']);
     }
 
-    public function testGetMultipleNoIterable()
+    public function testGetMultipleNoIterable(): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
         }
 
         $this->expectException('\TypeError');
+        /** @phpstan-ignore argument.type */
         $result = $this->cache->getMultiple('key');
     }
 
     /**
      * @dataProvider invalidTEKeysSingle
+     * 
+     * @param mixed $key
      */
     #[DataProvider('invalidTEKeysSingle')]
-    public function testSetInvalidTEKeys($key)
+    public function testSetInvalidTEKeys($key): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
@@ -229,9 +236,11 @@ class CacheIntegrationTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeysSingle
+     * 
+     * @param mixed $key
      */
     #[DataProvider('invalidTEKeysSingle')]
-    public function testHasInvalidTEKeys($key)
+    public function testHasInvalidTEKeys($key): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
@@ -243,9 +252,11 @@ class CacheIntegrationTest extends SimpleCacheTest
 
     /**
      * @dataProvider invalidTEKeysSingle
+     * 
+     * @param mixed $key
      */
     #[DataProvider('invalidTEKeysSingle')]
-    public function testDeleteInvalidTEKeys($key)
+    public function testDeleteInvalidTEKeys($key): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
@@ -259,9 +270,11 @@ class CacheIntegrationTest extends SimpleCacheTest
      * meh ?
      *
      * @dataProvider invalidTEKeys
+     * 
+     * @param mixed $key
      */
     #[DataProvider('invalidTEKeys')]
-    public function testDeleteMultipleInvalidTEKeys($key)
+    public function testDeleteMultipleInvalidTEKeys($key): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
@@ -272,21 +285,24 @@ class CacheIntegrationTest extends SimpleCacheTest
         $this->cache->deleteMultiple(['key1', $key, 'key2']);
     }
 
-    public function testDeleteMultipleNoIterable()
+    public function testDeleteMultipleNoIterable(): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
         }
 
         $this->expectException('\TypeError');
+        /** @phpstan-ignore argument.type */
         $this->cache->deleteMultiple('key');
     }
 
     /**
      * @dataProvider invalidTtl
+     * 
+     * @param mixed $ttl
      */
     #[DataProvider('invalidTtl')]
-    public function testSetInvalidTtl($ttl)
+    public function testSetInvalidTtl($ttl): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
@@ -296,21 +312,24 @@ class CacheIntegrationTest extends SimpleCacheTest
         $this->cache->set('key', 'value', $ttl);
     }
 
-    public function testSetMultipleNoIterable()
+    public function testSetMultipleNoIterable(): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
         }
 
         $this->expectException('\TypeError');
+        /** @phpstan-ignore argument.type */
         $this->cache->setMultiple('key');
     }
 
     /**
      * @dataProvider invalidTtl
+     * 
+     * @param mixed $ttl
      */
     #[DataProvider('invalidTtl')]
-    public function testSetMultipleInvalidTtl($ttl)
+    public function testSetMultipleInvalidTtl($ttl): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
@@ -320,7 +339,7 @@ class CacheIntegrationTest extends SimpleCacheTest
         $this->cache->setMultiple(['key' => 'value'], $ttl);
     }
 
-    public function testSetMultipleWithIntegerArrayKey()
+    public function testSetMultipleWithIntegerArrayKey(): void
     {
         if (isset($this->skippedTests[__FUNCTION__])) {
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
