@@ -392,13 +392,13 @@ class RedisCache extends RedisAdapter implements CacheInterface
             $ttl = Utils::dateIntervalToSeconds($ttl);
         }
 
+        $redisResponse = false;
         try {
             $redisResponse = $this->mset($newValues, $ttl);
         } catch (\Throwable $t) {
             $this->formatException($t);
-            $redisResponse = false;
         } finally {
-            return $redisResponse; // @phpstan-ignore variable.undefined
+            return $redisResponse;
         }
     }
 
@@ -564,14 +564,14 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @param bool $keysToString
      * @return self
      */
-    public function setAllKeysToStringFlag(bool $keysToString = true): self
+    public function setAllKeysToStringFlag(bool $keysToString = true): static
     {
         $this->allKeysToString = $keysToString;
 
         return $this;
     }
 
-    public function setDoNotUseLaxRuleFlag(bool $doNotUseLaxRule = true): self
+    public function setDoNotUseLaxRuleFlag(bool $doNotUseLaxRule = true): static
     {
         $this->doNotUseLaxRule = $doNotUseLaxRule;
 
