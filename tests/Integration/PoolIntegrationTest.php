@@ -88,7 +88,7 @@ class PoolIntegrationTest extends CachePoolTest
      *
      * @link https://github.com/php-fig/simple-cache The <b>psr/simple-cache</b> repository.
      *
-     * @return array<int, array<string>>
+     * @return list<array{string}>
      */
     public static function invalidArrayKeys(): array
     {

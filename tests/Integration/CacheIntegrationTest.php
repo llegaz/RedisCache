@@ -40,23 +40,23 @@ class CacheIntegrationTest extends SimpleCacheTest
      * @before
      */
     #[Before]
-    public function setupService()
+    public function setupService(): void
     {
-        if (SKIP_INTEGRATION_TESTS) {
-            // don't forget that tests are deleoppers' tools (and not only an approval seal)
-            $this->markTestSkipped('INTEGRATION TESTS are skipped by default when executing Units tests only.');
-        }
         parent::setupService();
+        /** @phpstan-ignore-next-line */
+        if (SKIP_INTEGRATION_TESTS) {
+            $this->markTestSkipped('INTEGRATION TESTS are skipped when executing Units tests only.');
+        }
     }
 
     protected function setUp(): void
     {
-        //dump($this->cache->getRedisClientID()); // persistent co
+        parent::setUp();
+        /** @phpstan-ignore-next-line */
         if (SKIP_INTEGRATION_TESTS) {
             // don't forget that tests are deleoppers' tools (and not only an approval seal)
-            $this->markTestSkipped('INTEGRATION TESTS are skipped by default when executing Units tests only.');
+            $this->markTestSkipped('INTEGRATION TESTS are skipped when executing Units tests only.');
         }
-        parent::setUp();
     }
 
     /**
@@ -114,7 +114,7 @@ class CacheIntegrationTest extends SimpleCacheTest
      *  more TypeError on single operation method (declared with string arguments)
      * @see Psr\SimpleCache\CacheInterface
      *
-     * @return array
+     * @return list<array{string}>
      */
     public static function invalidTEKeysSingle(): array
     {
@@ -137,7 +137,7 @@ class CacheIntegrationTest extends SimpleCacheTest
     /**
      * Type Error keys (psr/cache version 3)
      *
-     * @return array
+     * @return list<array{string}>
      */
     public static function invalidTEKeys(): array
     {
@@ -151,7 +151,7 @@ class CacheIntegrationTest extends SimpleCacheTest
     /**
      * @todo replace this by original one (or complete it with closure :shrug:)
      *
-     * @return array
+     * @return list<array{string}>
      */
     public static function invalidTtl(): array
     {
