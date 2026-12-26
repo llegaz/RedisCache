@@ -86,7 +86,6 @@ class SimpleCacheTest extends RedisAdapterTestBase
          */
         \LLegaz\Redis\RedisClientsPool::setOracle($this->defaults);
         $this->assertDefaultContext();
-
     }
 
     protected function tearDown(): void

@@ -385,7 +385,11 @@ class CacheEntryPool implements CacheItemPoolInterface
 
     public function printCachePool(): string
     {
-        return $this->cache->printCacheHash($this->poolName);
+        /**
+         * this printCacheHash method does not exist here
+         * @todo implement or remove (@see RedisTools package)
+         */
+        return /*$this->cache->printCacheHash(*/$this->poolName/*)*/;
     }
 
     /**
@@ -396,10 +400,17 @@ class CacheEntryPool implements CacheItemPoolInterface
      */
     protected function getPoolName(string $poolSuffix): string
     {
-        return strlen($poolSuffix) ?
-            RedisEnhancedCache::HASH_DB_PREFIX . "_{$poolSuffix}" :
-            RedisEnhancedCache::DEFAULT_POOL
-        ;
+        $poolName = RedisEnhancedCache::DEFAULT_POOL;
+        if (strlen($poolSuffix)) {
+            $poolSuffix = str_replace(
+                ['\\', '*', '?', '[', ']', ' '],
+                ['', '_', '_', '', '', '_'],
+                $poolSuffix
+            );
+            $poolName = RedisEnhancedCache::HASH_DB_PREFIX . "_{$poolSuffix}";
+        }
+
+        return $poolName;
     }
 
     private function isExpired(CacheEntry $item): bool
