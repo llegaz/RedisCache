@@ -124,14 +124,14 @@ class RedisEnhancedCache extends RedisCache
      * @todo rework exception handling and returns
      * @todo test this specific scenario (maybe apply it to hmset ?)
      *
-     * @param array $values A flat array of key => value pairs to store in GIVEN POOL name
+     * @param array<string, mixed> $values A flat array of key => value pairs to store in GIVEN POOL name
      *                      Keys must be strings or integers, values can be any serializable type
      * @param string $pool the pool name
      *
      * @return bool True on success, false on failure or when values array is empty
      *
-     * @throws LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
      * @throws InvalidKeyException When key validation fails
      *
      * @see RedisCache::setMultiple() Similar method in parent class for non-pool operations
@@ -198,16 +198,16 @@ class RedisEnhancedCache extends RedisCache
      * - Array results maintain key association from input
      *
      *
-     * @param int|string|object|array $key Single key or array of keys to retrieve from the pool
+     * @param int|string|object|array<mixed> $key Single key or array of keys to retrieve from the pool
      * @param string $pool the pool's name
      *
      * @return mixed Single value, associative array of values, or DOES_NOT_EXIST constant
      *               - For single key: Returns the value or DOES_NOT_EXIST
      *               - For multiple keys: Returns array with keys mapped to values/DOES_NOT_EXIST
      *
-     * @throws LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
-     * @throws LLegaz\Cache\Exception\InvalidKeyException When key format is invalid or unsupported type provided
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
+     * @throws \LLegaz\Cache\Exception\InvalidKeyException When key format is invalid or unsupported type provided
      *
      * @see storeToPool() Method to store values in a pool
      * @see hasInPool() Method to check if a key exists without retrieving value
@@ -287,8 +287,8 @@ class RedisEnhancedCache extends RedisCache
      *
      * @return bool True if the key exists in the pool, false otherwise
      *
-     * @throws LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
      * @throws InvalidKeyException When key validation fails
      *
      * @see fetchFromPool() Method to retrieve values if they exist
@@ -349,13 +349,13 @@ class RedisEnhancedCache extends RedisCache
      * </code>
      *
      *
-     * @param array $keys Array of key names to delete from the pool (must be scalar or object,
+     * @param array<string> $keys Array of key names to delete from the pool (must be scalar or object,
      *                                                          arrays aren't accepted for now)
      * @param string $pool the pool's name
      *
      * @return bool True on success (returns true even if keys didn't exist), false on failure
      *
-     * @throws ConnectionLostException If Redis connection was lost during operation
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException If Redis connection was lost during operation
      * @throws InvalidKeyException When any key validation fails
      *
      * @see storeToPool() Method to store values in a pool
@@ -427,7 +427,7 @@ class RedisEnhancedCache extends RedisCache
      * @return bool True if expiration was set successfully, false otherwise
      *              Returns false if expirationTime <= 0 or if Redis connection fails
      *
-     * @throws ConnectionLostException When Redis connection is not available
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException When Redis connection is not available
      *
      * @see storeToPool() Method to add entries to a pool before setting expiration
      * @see https://redis.io/commands/expire/ Redis EXPIRE command documentation
@@ -439,6 +439,7 @@ class RedisEnhancedCache extends RedisCache
             $this->throwCLEx();
         }
 
+        $redisResponse = false;
         if ($expirationTime > 0) {
             /**
              * <b>CRITICAL WARNING:</b>
