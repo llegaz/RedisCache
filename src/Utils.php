@@ -20,6 +20,12 @@ class Utils
         return $endTime->getTimestamp() - $reference->getTimestamp();
     }
 
+    /**
+     * 
+     * @param callable $callback
+     * @param array<mixed> $params
+     * @return string
+     */
     public static function benchmark(callable $callback, array $params = []): string
     {
         $startTime = microtime(true);
