@@ -47,7 +47,7 @@ class CacheEntryPool implements CacheItemPoolInterface
      */
     private ?string $poolName = null;
 
-    /** @var array */
+    /** @var array<string, mixed> */
     private array $deferredItems = [];
 
     /**
@@ -183,11 +183,11 @@ class CacheEntryPool implements CacheItemPoolInterface
      * @param string[] $keys
      *   An indexed array of keys of items to retrieve.
      *
-     * @throws InvalidArgumentException
+     * @throws \InvalidArgumentException
      *   If any of the keys in $keys are not a legal value a \Psr\Cache\InvalidArgumentException
      *   MUST be thrown.
      *
-     * @return iterable
+     * @return iterable<CacheItemInterface>
      *   An iterable collection of Cache Items keyed by the cache keys of
      *   each item. A Cache item will be returned for each key, even if that
      *   key is not found. However, if no keys are specified then an empty
@@ -246,7 +246,7 @@ class CacheEntryPool implements CacheItemPoolInterface
      * @param string $key
      *   The key for which to check existence.
      *
-     * @throws InvalidArgumentException
+     * @throws \InvalidArgumentException
      *   If the $key string is not a legal value a \Psr\Cache\InvalidArgumentException
      *   MUST be thrown.
      *
@@ -395,7 +395,7 @@ class CacheEntryPool implements CacheItemPoolInterface
     /**
      *
      *
-     * @param mixed $poolSuffix
+     * @param string $poolSuffix
      * @return string
      */
     protected function getPoolName(string $poolSuffix): string
@@ -413,7 +413,7 @@ class CacheEntryPool implements CacheItemPoolInterface
         return $poolName;
     }
 
-    private function isExpired(CacheEntry $item): bool
+    private function isExpired(CacheItemInterface $item): bool
     {
         return !($item instanceof CacheEntry) || $item->getTTL() === 0 || $item->isExpired();
     }
