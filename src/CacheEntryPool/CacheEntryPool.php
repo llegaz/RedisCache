@@ -37,10 +37,7 @@ use Psr\Cache\CacheItemPoolInterface;
  */
 class CacheEntryPool implements CacheItemPoolInterface
 {
-    /**
-     *
-     * @var Psr\SimpleCache\CacheInterface
-     */
+    /** @var RedisEnhancedCache&\Psr\SimpleCache\CacheInterface */
     private RedisEnhancedCache $cache;
 
     /**
@@ -50,15 +47,12 @@ class CacheEntryPool implements CacheItemPoolInterface
      */
     private ?string $poolName = null;
 
-    /**
-     *
-     * @var array
-     */
+    /** @var array<string, mixed> */
     private array $deferredItems = [];
 
     /**
      *
-     * @param Psr\SimpleCache\CacheInterface $cache
+     * @param RedisEnhancedCache&\Psr\SimpleCache\CacheInterface $cache
      * @param string|null $pool
      */
     public function __construct(RedisEnhancedCache $cache, ?string $pool = null)
@@ -85,7 +79,7 @@ class CacheEntryPool implements CacheItemPoolInterface
             $this->cache->delete($this->poolName);
             unset($this->deferredItems);
             $this->deferredItems = [];
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             return false;
         }
 
@@ -98,7 +92,7 @@ class CacheEntryPool implements CacheItemPoolInterface
      * @param string $key
      *   The key to delete.
      *
-     * @throws InvalidArgumentException
+     * @throws \Psr\Cache\InvalidArgumentException
      *   If the $key string is not a legal value a \Psr\Cache\InvalidArgumentException
      *   MUST be thrown.
      *
@@ -141,7 +135,7 @@ class CacheEntryPool implements CacheItemPoolInterface
      * @param string $key
      *   The key for which to return the corresponding Cache Item.
      *
-     * @throws InvalidArgumentException
+     * @throws \Psr\Cache\InvalidArgumentException
      *   If the $key string is not a legal value a \Psr\Cache\InvalidArgumentException
      *   MUST be thrown.
      *
@@ -158,7 +152,7 @@ class CacheEntryPool implements CacheItemPoolInterface
         $item = null;
         if ($this->isDeferred($key)) {
             $item = clone $this->deferredItems[$key];
-            if ($item->isExpiredFromDLC()) {
+            if ($item->isExpired()) {
                 /**
                  *  if item is expired return it without hit (= miss),
                  *  the item deletion (expiration) in real pool is handled in next commit
@@ -189,11 +183,11 @@ class CacheEntryPool implements CacheItemPoolInterface
      * @param string[] $keys
      *   An indexed array of keys of items to retrieve.
      *
-     * @throws InvalidArgumentException
+     * @throws \InvalidArgumentException
      *   If any of the keys in $keys are not a legal value a \Psr\Cache\InvalidArgumentException
      *   MUST be thrown.
      *
-     * @return iterable
+     * @return iterable<CacheItemInterface>
      *   An iterable collection of Cache Items keyed by the cache keys of
      *   each item. A Cache item will be returned for each key, even if that
      *   key is not found. However, if no keys are specified then an empty
@@ -212,7 +206,7 @@ class CacheEntryPool implements CacheItemPoolInterface
             $item = null;
             if ($this->isDeferred($key)) {
                 $item = clone $this->deferredItems[$key];
-                if ($item->isExpiredFromDLC()) {
+                if ($item->isExpired()) {
                     /**
                      *  if item is expired return it without hit (= miss),
                      *  the item deletion (expiration) in real pool is handled in next commit
@@ -252,7 +246,7 @@ class CacheEntryPool implements CacheItemPoolInterface
      * @param string $key
      *   The key for which to check existence.
      *
-     * @throws InvalidArgumentException
+     * @throws \InvalidArgumentException
      *   If the $key string is not a legal value a \Psr\Cache\InvalidArgumentException
      *   MUST be thrown.
      *
@@ -262,7 +256,7 @@ class CacheEntryPool implements CacheItemPoolInterface
     public function hasItem(string $key): bool
     {
         if ($this->isDeferred($key)) {
-            if ($this->deferredItems[$key]->isExpiredFromDLC()) {
+            if ($this->deferredItems[$key]->isExpired()) {
                 /**
                  *  if item is expired we should handle the item deletion (expiration)
                  *  from the real pool in a future commit
@@ -357,6 +351,7 @@ class CacheEntryPool implements CacheItemPoolInterface
             return true;
         }
 
+        $deferred = [];
         foreach ($this->deferredItems as $key => $item) {
             if (!$this->isExpired($item)) {
                 $deferred[$key] = $item->get();
@@ -390,26 +385,37 @@ class CacheEntryPool implements CacheItemPoolInterface
 
     public function printCachePool(): string
     {
-        return $this->cache->printCacheHash($this->poolName);
+        /**
+         * this printCacheHash method does not exist here
+         * @todo implement or remove (@see RedisTools package)
+         */
+        return /*$this->cache->printCacheHash(*/$this->poolName/*)*/;
     }
 
     /**
      *
      *
-     * @param mixed $poolSuffix
+     * @param string $poolSuffix
      * @return string
      */
     protected function getPoolName(string $poolSuffix): string
     {
-        return strlen($poolSuffix) ?
-            RedisEnhancedCache::HASH_DB_PREFIX . "_{$poolSuffix}" :
-            RedisEnhancedCache::DEFAULT_POOL
-        ;
+        $poolName = RedisEnhancedCache::DEFAULT_POOL;
+        if (strlen($poolSuffix)) {
+            $poolSuffix = str_replace(
+                ['\\', '*', '?', '[', ']', ' '],
+                ['', '_', '_', '', '', '_'],
+                $poolSuffix
+            );
+            $poolName = RedisEnhancedCache::HASH_DB_PREFIX . "_{$poolSuffix}";
+        }
+
+        return $poolName;
     }
 
-    private function isExpired(CacheEntry $item): bool
+    private function isExpired(CacheItemInterface $item): bool
     {
-        return !($item instanceof CacheEntry) || $item->getTTL() === 0 || $item->isExpiredFromDLC();
+        return !($item instanceof CacheEntry) || $item->getTTL() === 0 || $item->isExpired();
     }
 
     private function isDeferred(string $key): bool

@@ -27,7 +27,8 @@
         "phpunit/phpunit": "^10.5",
         "symfony/var-dumper": "~6.4",
         "friendsofphp/php-cs-fixer": "~3.3",
-        "cache/integration-tests": "dev-master"
+        "cache/integration-tests": "dev-master",
+        "phpstan/phpstan": "^2.4"
     },
     "suggest": {
         "ext-redis": "^5.3"
@@ -46,15 +47,19 @@
         }
     },
     "scripts": {
-        "pu": "@phpunit",
-        "puv": "@phpunit-verbose",
-        "pui": "@phpunit-int-suite",
-        "puiv": "@phpunit-int-verbose",
-        "puf": "@phpunit-func-suite",
-        "pufv": "@phpunit-func-verbose",
-        "cs": "@phpcsfixer",
+        "cs":"@phpcsfixer",
+        "pu":"@phpunit",
+        "puv":"@phpunit-verbose",
+        "pui":"@phpunit-int-suite",
+        "puiv":"@phpunit-int-verbose",
+        "puf":"@phpunit-func-suite",
+        "pufv":"@phpunit-func-verbose",
+        "cs:check": "@phpcsfixer --dry-run --format=txt --verbose --diff --ansi --allow-unsupported-php-version=yes",
+        "stan":"vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M",
+        "stan:clear": "vendor/bin/phpstan clear-result-cache",
+        "stan-dist":"vendor/bin/phpstan analyse -c phpstan.neon.dist",
         "test": "./vendor/bin/phpunit --display-deprecations --display-notices --display-warnings --colors=always --configuration ./phpunit.xml --bootstrap .phpunit_full",
-        "test-only": "./vendor/bin/phpunit --display-deprecations --display-notices --display-warnings --colors=always --configuration ./phpunit.xml --bootstrap .phpunit_full --filter testCallerCannotMutateExpiry",
+        "test-only": "./vendor/bin/phpunit --display-deprecations --display-notices --display-warnings --colors=always --configuration ./phpunit.xml --bootstrap .phpunit_full --filter testGetCustomPoolName",
         "test-psr16": "./vendor/bin/phpunit --display-deprecations --display-notices --display-warnings --colors=always --configuration ./phpunit.xml --bootstrap .phpunit_full --filter CacheIntegrationTest",
         "test-psr6": "./vendor/bin/phpunit --display-deprecations --display-notices --display-warnings --colors=always --configuration ./phpunit.xml --bootstrap .phpunit_full --filter PoolIntegrationTest",
         "phpunit": "./vendor/bin/phpunit --colors=always --configuration ./phpunit.xml --testsuite unit",

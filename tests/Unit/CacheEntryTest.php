@@ -25,8 +25,8 @@ class CacheEntryTest extends TestCase
     private function assertExpiresIn(int $seconds): void
     {
         self::assertEqualsWithDelta($seconds, $this->entry->getTTL(), 1);
-        self::assertNotNull($this->entry->getDLC());
-        self::assertEqualsWithDelta(time() + $seconds, $this->entry->getDLC()->getTimestamp(), 1);
+        self::assertNotNull($this->entry->getExpirationDate());
+        self::assertEqualsWithDelta(time() + $seconds, $this->entry->getExpirationDate()->getTimestamp(), 1);
     }
 
     public function testDefaultState(): void
@@ -35,10 +35,14 @@ class CacheEntryTest extends TestCase
         self::assertNull($this->entry->get());
         self::assertFalse($this->entry->isHit());
         self::assertSame(-1, $this->entry->getTTL());
-        self::assertNull($this->entry->getDLC());
-        self::assertFalse($this->entry->isExpiredFromDLC());
+        self::assertNull($this->entry->getExpirationDate());
+        self::assertFalse($this->entry->isExpired());
     }
 
+    /**
+     *
+     * @return array<string, mixed>
+     */
     public static function values(): array
     {
         return [
@@ -66,6 +70,10 @@ class CacheEntryTest extends TestCase
         self::assertFalse($this->entry->miss()->isHit());
     }
 
+    /**
+     *
+     * @return array<string, array<int, mixed>>
+     */
     public static function durations(): array
     {
         return [
@@ -81,9 +89,13 @@ class CacheEntryTest extends TestCase
     {
         self::assertSame($this->entry, $this->entry->expiresAfter($time));
         $this->assertExpiresIn($expected);
-        self::assertFalse($this->entry->isExpiredFromDLC());
+        self::assertFalse($this->entry->isExpired());
     }
 
+    /**
+     *
+     * @return array<string, list<DateInterval|int>>
+     */
     public static function alreadyExpired(): array
     {
         $inverted = new DateInterval('PT1H');
@@ -103,7 +115,7 @@ class CacheEntryTest extends TestCase
         $this->entry->expiresAfter($time);
 
         self::assertSame(0, $this->entry->getTTL());
-        self::assertTrue($this->entry->isExpiredFromDLC());
+        self::assertTrue($this->entry->isExpired());
     }
 
     public function testExpiresAtFutureInAnotherTimezone(): void
@@ -119,7 +131,7 @@ class CacheEntryTest extends TestCase
         $this->entry->expiresAt(new DateTimeImmutable('-1 second'));
 
         self::assertSame(0, $this->entry->getTTL());
-        self::assertTrue($this->entry->isExpiredFromDLC());
+        self::assertTrue($this->entry->isExpired());
     }
 
     public function testExpiresAtNull(): void
@@ -134,7 +146,7 @@ class CacheEntryTest extends TestCase
         $this->entry->expiresAfter(0)->expiresAfter(60);
 
         $this->assertExpiresIn(60);
-        self::assertFalse($this->entry->isExpiredFromDLC());
+        self::assertFalse($this->entry->isExpired());
     }
 
     public function testCallerCannotMutateExpiry(): void
@@ -143,12 +155,12 @@ class CacheEntryTest extends TestCase
         $this->entry->expiresAt($date);
         $date->modify('-1 day');
 
-        $dlc = $this->entry->getDLC();
+        $dlc = $this->entry->getExpirationDate();
         if ($dlc instanceof DateTime) {
             $dlc->modify('-1 day');
         }
 
-        self::assertFalse($this->entry->isExpiredFromDLC());
+        self::assertFalse($this->entry->isExpired());
     }
 
     public function testActuallyExpiresOverTime(): void
@@ -156,6 +168,6 @@ class CacheEntryTest extends TestCase
         $this->entry->expiresAfter(1);
         sleep(2);
 
-        self::assertTrue($this->entry->isExpiredFromDLC());
+        self::assertTrue($this->entry->isExpired());
     }
 }

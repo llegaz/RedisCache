@@ -7,23 +7,6 @@ namespace LLegaz\Cache;
 class Utils
 {
     /**
-     * @todo clean here
-     */
-    // beautifully ugly
-    /*
-    private static DateTimeImmutable $NOW;
-    private static int $called = 0;
-
-    public static function getNow(): DateTimeImmutable
-    {
-        if (self::$called++ === 0) {
-            self::$NOW = new DateTimeImmutable('NOW');
-        }
-
-        return self::$NOW;
-    }*/
-
-    /**
      * return time to live in seconds
      *
      * @param \DateInterval $ttl
@@ -37,6 +20,12 @@ class Utils
         return $endTime->getTimestamp() - $reference->getTimestamp();
     }
 
+    /**
+     *
+     * @param callable $callback
+     * @param array<mixed> $params
+     * @return string
+     */
     public static function benchmark(callable $callback, array $params = []): string
     {
         $startTime = microtime(true);

@@ -8,6 +8,7 @@ use Cache\IntegrationTests\CachePoolTest;
 use LLegaz\Cache\Pool\CacheEntryPool as SUT;
 use LLegaz\Cache\RedisEnhancedCache;
 use LLegaz\Cache\Tests\TestState;
+use PHPUnit\Framework\Attributes\Before;
 use Psr\Cache\CacheItemPoolInterface;
 
 if (!defined('SKIP_INTEGRATION_TESTS')) {
@@ -40,22 +41,23 @@ class PoolIntegrationTest extends CachePoolTest
      * @before
      */
     #[Before]
-    public function setupService()
+    public function setupService(): void
     {
-        if (SKIP_INTEGRATION_TESTS) {
-            // don't forget that tests are deleoppers' tools (and not only an approval seal)
-            $this->markTestSkipped('INTEGRATION TESTS are skipped by default when executing Units tests only.');
-        }
         parent::setupService();
+        /** @phpstan-ignore-next-line */
+        if (SKIP_INTEGRATION_TESTS) {
+            $this->markTestSkipped('INTEGRATION TESTS are skipped when executing Units tests only.');
+        }
     }
 
     protected function setUp(): void
     {
+        parent::setUp();
+        /** @phpstan-ignore-next-line */
         if (SKIP_INTEGRATION_TESTS) {
             // don't forget that tests are deleoppers' tools (and not only an approval seal)
-            $this->markTestSkipped('INTEGRATION TESTS are skipped by default when executing Units tests only.');
+            $this->markTestSkipped('INTEGRATION TESTS are skipped when executing Units tests only.');
         }
-        parent::setUp();
     }
 
     /**
@@ -81,12 +83,12 @@ class PoolIntegrationTest extends CachePoolTest
 
 
     /**
-     * We have less restricted key scenarios with keys forced into strings type
+     * We now have less key scenarios with keys restrained to strings type
      * (which is the case thanks to PSR-16 v3 from <b>psr/simple-cache</b> repository).
      *
      * @link https://github.com/php-fig/simple-cache The <b>psr/simple-cache</b> repository.
      *
-     * @return array
+     * @return list<array{string}>
      */
     public static function invalidArrayKeys(): array
     {

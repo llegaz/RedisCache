@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LLegaz\Cache;
 
+use LLegaz\Cache\Exception\InvalidArgumentException;
 use LLegaz\Cache\Exception\InvalidKeyException;
 
 /**
@@ -123,14 +124,14 @@ class RedisEnhancedCache extends RedisCache
      * @todo rework exception handling and returns
      * @todo test this specific scenario (maybe apply it to hmset ?)
      *
-     * @param array $values A flat array of key => value pairs to store in GIVEN POOL name
+     * @param array<string, mixed> $values A flat array of key => value pairs to store in GIVEN POOL name
      *                      Keys must be strings or integers, values can be any serializable type
      * @param string $pool the pool name
      *
      * @return bool True on success, false on failure or when values array is empty
      *
-     * @throws LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
      * @throws InvalidKeyException When key validation fails
      *
      * @see RedisCache::setMultiple() Similar method in parent class for non-pool operations
@@ -161,12 +162,17 @@ class RedisEnhancedCache extends RedisCache
             return $this->getRedis()->hmset($pool, $values) == 'OK';
         } elseif ($cnt === 1) {
             $key = array_keys($values)[0];
-            $value = isset($key) ? $values[$key] : (isset($values[0]) ? $values[0] : null);
+            $value = $values[$key];
             if (!$this->exist($value)) {
                 /**
                  * @todo test this specific scenario (maybe apply it to hmset ?)
+                 * @todo and maybe refactor that exception handling system inherited from previous project (redis-adapter)
+                 *
+                 * because all values are authorized except this predefined value to sort actual existing values internally...
                  */
-                $this->throwUEx('The value: ' . $value . ' isn\'t accepted'); // because all values are authorized except this predefined value to sort actual exisiting values internally...
+                $e = new InvalidArgumentException('The value: ' . $value . ' isn\'t accepted');
+                $this->formatException($e);
+                $this->throwUEx();
             }
             if ($value) {
                 //hset should returns the number of fields stored for a single key (always one here)
@@ -192,16 +198,16 @@ class RedisEnhancedCache extends RedisCache
      * - Array results maintain key association from input
      *
      *
-     * @param int|string|object|array $key Single key or array of keys to retrieve from the pool
+     * @param int|string|object|array<mixed> $key Single key or array of keys to retrieve from the pool
      * @param string $pool the pool's name
      *
      * @return mixed Single value, associative array of values, or DOES_NOT_EXIST constant
      *               - For single key: Returns the value or DOES_NOT_EXIST
      *               - For multiple keys: Returns array with keys mapped to values/DOES_NOT_EXIST
      *
-     * @throws LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
-     * @throws LLegaz\Cache\Exception\InvalidKeyException When key format is invalid or unsupported type provided
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
+     * @throws \LLegaz\Cache\Exception\InvalidKeyException When key format is invalid or unsupported type provided
      *
      * @see storeToPool() Method to store values in a pool
      * @see hasInPool() Method to check if a key exists without retrieving value
@@ -223,7 +229,11 @@ class RedisEnhancedCache extends RedisCache
 
                 break;
             case 'array':
-                if (count($key)) {
+                if (count($key) === 1) {
+                    // redirect to string's or integer's case
+                    return $this->fetchFromPool(reset($key), $pool);
+                }
+                if (count($key) > 1) {
                     $this->checkKeysValidity($key);
                     $this->begin();
                     $data = array_combine(
@@ -238,10 +248,8 @@ class RedisEnhancedCache extends RedisCache
                             $data[$key] = self::DOES_NOT_EXIST;
                         }
                     }
-                    if (count($data)) {
 
-                        return $data;
-                    }
+                    return $data;
                 }
 
                 break;
@@ -279,8 +287,8 @@ class RedisEnhancedCache extends RedisCache
      *
      * @return bool True if the key exists in the pool, false otherwise
      *
-     * @throws LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
-     * @throws LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException When Redis connection is lost during operation
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException When data integrity checks fail
      * @throws InvalidKeyException When key validation fails
      *
      * @see fetchFromPool() Method to retrieve values if they exist
@@ -341,13 +349,13 @@ class RedisEnhancedCache extends RedisCache
      * </code>
      *
      *
-     * @param array $keys Array of key names to delete from the pool (must be scalar or object,
+     * @param array<string> $keys Array of key names to delete from the pool (must be scalar or object,
      *                                                          arrays aren't accepted for now)
      * @param string $pool the pool's name
      *
      * @return bool True on success (returns true even if keys didn't exist), false on failure
      *
-     * @throws ConnectionLostException If Redis connection was lost during operation
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException If Redis connection was lost during operation
      * @throws InvalidKeyException When any key validation fails
      *
      * @see storeToPool() Method to store values in a pool
@@ -362,7 +370,7 @@ class RedisEnhancedCache extends RedisCache
 
         try {
             $redisResponse = call_user_func_array([$this->getRedis(), 'hdel'], $params);
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $redisResponse = false;
             $this->formatException($e);
         }
@@ -419,7 +427,7 @@ class RedisEnhancedCache extends RedisCache
      * @return bool True if expiration was set successfully, false otherwise
      *              Returns false if expirationTime <= 0 or if Redis connection fails
      *
-     * @throws ConnectionLostException When Redis connection is not available
+     * @throws \LLegaz\Redis\Exception\ConnectionLostException When Redis connection is not available
      *
      * @see storeToPool() Method to add entries to a pool before setting expiration
      * @see https://redis.io/commands/expire/ Redis EXPIRE command documentation
@@ -431,6 +439,7 @@ class RedisEnhancedCache extends RedisCache
             $this->throwCLEx();
         }
 
+        $redisResponse = false;
         if ($expirationTime > 0) {
             /**
              * <b>CRITICAL WARNING:</b>

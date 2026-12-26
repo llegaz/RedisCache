@@ -32,7 +32,7 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
      * Security test: Ensure special characters in keys don't cause
      * command injection or unexpected behavior.
      */
-    public function testSpecialCharactersDoNotCauseInjectionPSR16()
+    public function testSpecialCharactersDoNotCauseInjectionPSR16(): void
     {
         // Attempt "injection-like" patterns
         $dangerousKeys = [
@@ -54,7 +54,7 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('chirp', $this->cache->get('canary'));
     }
 
-    public function testSpecialCharactersDoNotCauseInjectionPSR6()
+    public function testSpecialCharactersDoNotCauseInjectionPSR6(): void
     {
 
         // Attempt "injection-like" patterns
