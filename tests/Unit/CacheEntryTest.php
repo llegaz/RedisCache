@@ -39,6 +39,10 @@ class CacheEntryTest extends TestCase
         self::assertFalse($this->entry->isExpired());
     }
 
+    /**
+     * 
+     * @return array<string, mixed>
+     */
     public static function values(): array
     {
         return [
@@ -66,6 +70,10 @@ class CacheEntryTest extends TestCase
         self::assertFalse($this->entry->miss()->isHit());
     }
 
+    /**
+     * 
+     * @return array<string, array<int, mixed>>
+     */
     public static function durations(): array
     {
         return [
@@ -84,6 +92,10 @@ class CacheEntryTest extends TestCase
         self::assertFalse($this->entry->isExpired());
     }
 
+    /**
+     * 
+     * @return array<string, list<DateInterval|int>>
+     */
     public static function alreadyExpired(): array
     {
         $inverted = new DateInterval('PT1H');
