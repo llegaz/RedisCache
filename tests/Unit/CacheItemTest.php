@@ -8,6 +8,9 @@ namespace LLegaz\Cache\Tests\Unit;
  * Test PSR-6 implementation
  *
  * @author Laurent LEGAZ <laurent@legaz.eu>
+ * 
+ * @todo maybe extends CacheItemPoolTest rather than CacheEntryTest that is pretty much  standalone
+ *       to achieve these tests
  */
 class CacheItemTest extends CacheEntryTest
 {
@@ -37,23 +40,23 @@ class CacheItemTest extends CacheEntryTest
      * get value + get key
      * test on empty pool
      */
-    public function testGet()
+    public function testGet(): void
     {
-        $this->assertFalse(false);
+        $this->markTestIncomplete('todo');
     }
 
-    public function testSet()
+    public function testSet(): void
     {
-        $this->assertFalse(false);
+        $this->markTestIncomplete('todo');
     }
 
     /**
      * get value + get key
      * test on "non empty" pool
      */
-    public function testGetWithCacheHit()
+    public function testGetWithCacheHit(): void
     {
-        $this->assertFalse(false);
+        $this->markTestIncomplete('todo');
     }
 
 }
