@@ -7,9 +7,9 @@ namespace LLegaz\Cache\Tests\Unit;
 use LLegaz\Cache\Pool\CacheEntryPool as SUT;
 use LLegaz\Cache\RedisEnhancedCache;
 use LLegaz\Redis\PredisClient;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Predis\Response\Status;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\InvalidArgumentException;
 
@@ -32,6 +32,12 @@ class CacheItemPoolTest extends TestCase
      */
     protected SUT $customPool;
 
+    /** @var array<string, string|array<string, string>> strings and hashes, shared by our fake redis */
+    private array $store = [];
+
+    /** @var array<string, int> */
+    private array $expiries = [];
+
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -44,12 +50,9 @@ class CacheItemPoolTest extends TestCase
     {
         parent::setUp();
         $predisClient = $this->getMockBuilder(PredisClient::class)
-            //->disableOriginalConstructor()
-            ->onlyMethods(['disconnect'])
-            ->addMethods([
-                'ping',
-                'select',
-                ])
+            ->disableOriginalConstructor()
+            ->onlyMethods(['__call', 'disconnect'])
+            ->addMethods(['ping'])
             ->getMock()
         ;
         $predisClient
@@ -58,10 +61,11 @@ class CacheItemPoolTest extends TestCase
             ->willReturnSelf()
         ;
         $predisClient
-            ->expects($this->any())
+                ->expects($this->any())
             ->method('ping')
             ->willReturn(new Status('PONG'))
         ;
+        $predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
 
         /** @var RedisEnhancedCache $cache */
         $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))->setDoNotUseLaxRuleFlag();
@@ -135,7 +139,7 @@ class CacheItemPoolTest extends TestCase
     public function testGetItemsWithNoKeys(): void
     {
         $items = iterator_to_array($this->pool->getItems([]));
-        self::assertCount(0, $items );
+        self::assertCount(0, $items);
     }
 
     public static function values(): iterable
@@ -327,5 +331,93 @@ class CacheItemPoolTest extends TestCase
 
         $this->pool->commit();
         $this->assertMiss('foreign');
+    }
+
+    /** @param array<mixed> $args */
+    private function fakeRedis(string $command, array $args): mixed
+    {
+        foreach ($this->expiries as $key => $time) {
+            if ($time <= time()) {
+                unset($this->store[$key], $this->expiries[$key]);
+            }
+        }
+
+        $key = is_string($args[0] ?? null) ? $args[0] : '';
+        $ok = Status::get('OK');
+
+        switch (strtolower($command)) {
+            case 'client':
+                return strtolower((string) ($args[0] ?? '')) === 'list'
+                    ? [['id' => '1', 'addr' => '127.0.0.1:50000', 'name' => '', 'db' => '0', 'cmd' => 'client']]
+                    : $ok;
+            case 'get':
+                return $this->store[$key] ?? null;
+            case 'mget':
+                $keys = is_array($args[0]) ? $args[0] : $args;
+
+                return array_map(fn ($k) => $this->store[$k] ?? null, array_values($keys));
+            case 'set':
+                $this->store[$key] = (string) $args[1];
+                unset($this->expiries[$key]);
+                $unit = strtoupper((string) ($args[2] ?? ''));
+                if ($unit === 'EX' || $unit === 'PX') {
+                    $this->expiries[$key] = time() + (int) ($unit === 'EX' ? $args[3] : $args[3] / 1000);
+                }
+
+                return $ok;
+            case 'setex':
+                $this->store[$key] = (string) $args[2];
+                $this->expiries[$key] = time() + (int) $args[1];
+
+                return $ok;
+            case 'mset':
+                foreach ($args[0] as $k => $v) {
+                    $this->store[$k] = (string) $v;
+                    unset($this->expiries[$k]);
+                }
+
+                return $ok;
+            case 'hget':
+                return $this->store[$key][$args[1]] ?? null;
+            case 'hmget':
+                return array_map(fn ($f) => $this->store[$key][$f] ?? null, array_values($args[1]));
+            case 'hset':
+                $isNew = !isset($this->store[$key][$args[1]]);
+                $this->store[$key][$args[1]] = (string) $args[2];
+
+                return (int) $isNew;
+            case 'hmset':
+                foreach ($args[1] as $field => $v) {
+                    $this->store[$key][$field] = (string) $v;
+                }
+
+                return $ok;
+            case 'hexists':
+                return (int) isset($this->store[$key][$args[1]]);
+            case 'exists':
+                return (int) isset($this->store[$key]);
+            case 'expire':
+                if (!isset($this->store[$key])) {
+                    return 0;
+                }
+                $this->expiries[$key] = time() + (int) $args[1];
+
+                return 1;
+            case 'del':
+                $count = 0;
+                foreach (is_array($args[0]) ? $args[0] : $args as $k) {
+                    $count += (int) isset($this->store[$k]);
+                    unset($this->store[$k], $this->expiries[$k]);
+                }
+
+                return $count;
+            case 'flushdb':
+            case 'flushall':
+                $this->store = $this->expiries = [];
+
+                return $ok;
+            default:
+                self::fail("Redis command not faked: $command");
+        }
     }
 }

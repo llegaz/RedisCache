@@ -151,7 +151,10 @@ class RedisEnhancedCache extends RedisCache
          */
         foreach ($values as $key => $value) {
             $this->checkKeyValuePair($key, $value);
-            $values[$key] = $value; // I mean.. complexity is hidden here (data value are serialized)
+            /**
+             * @warning data values are serialized by ref in <code>checkKeyValuePair</code> above
+             */
+            $values[$key] = $value;
         }
 
         /**
@@ -174,7 +177,7 @@ class RedisEnhancedCache extends RedisCache
                 $this->formatException($e);
                 $this->throwUEx();
             }
-            if ($value) {
+            if ($value !== null) {
                 //hset should returns the number of fields stored for a single key (always one here)
                 return $this->getRedis()->hset($pool, $key, $value) >= 0;
             }
