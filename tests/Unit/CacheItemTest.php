@@ -9,8 +9,8 @@ namespace LLegaz\Cache\Tests\Unit;
  *
  * @author Laurent LEGAZ <laurent@legaz.eu>
  *
- * @todo maybe extends CacheItemPoolTest rather than CacheEntryTest that is pretty much  standalone
- *       to achieve these tests
+ * @todo maybe extends CacheItemPoolTest rather than CacheEntryTest that is
+ *       pretty much standalone to achieve these tests
  */
 class CacheItemTest extends CacheEntryTest
 {
