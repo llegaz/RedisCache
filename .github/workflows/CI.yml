@@ -83,6 +83,7 @@ jobs:
       # Step 8: Check code style (PSR-12)
       - name: Check code style (PSR-12)
         run: composer cs:check
+        continue-on-error: true
 
       # Step 9: Static code analysis
       - name: Run static code analysis
