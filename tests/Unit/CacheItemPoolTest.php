@@ -52,18 +52,12 @@ class CacheItemPoolTest extends TestCase
         $predisClient = $this->getMockBuilder(PredisClient::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['__call', 'disconnect'])
-            ->addMethods(['ping'])
             ->getMock()
         ;
         $predisClient
             ->expects($this->any())
             ->method('disconnect')
             ->willReturnSelf()
-        ;
-        $predisClient
-                ->expects($this->any())
-            ->method('ping')
-            ->willReturn(new Status('PONG'))
         ;
         $predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
 
@@ -142,6 +136,10 @@ class CacheItemPoolTest extends TestCase
         self::assertCount(0, $items);
     }
 
+    /**
+     *
+     * @return iterable<string, array<mixed>>
+     */
     public static function values(): iterable
     {
         yield 'string' => ['text'];
@@ -177,6 +175,10 @@ class CacheItemPoolTest extends TestCase
         $this->assertMiss('key');
     }
 
+    /**
+     *
+     * @return iterable<string, array<mixed>>
+     */
     public static function expirations(): iterable
     {
         yield 'past date' => ['expiresAt', new \DateTimeImmutable('-1 hour')];
@@ -235,6 +237,10 @@ class CacheItemPoolTest extends TestCase
         self::assertTrue($this->pool->commit());
     }
 
+    /**
+     *
+     * @return iterable<string, array<mixed>>
+     */
     public static function removals(): iterable
     {
         yield 'deleteItem' => ['deleteItem', ['key']];
@@ -242,6 +248,12 @@ class CacheItemPoolTest extends TestCase
         yield 'clear' => ['clear', []];
     }
 
+    /**
+     *
+     * @param string $method
+     * @param array<mixed> $args
+     * @return void
+     */
     #[DataProvider('removals')]
     public function testRemovalDiscardsDeferred(string $method, array $args): void
     {
@@ -265,6 +277,10 @@ class CacheItemPoolTest extends TestCase
         self::assertTrue($this->pool->hasItem('key'));
     }
 
+    /**
+     *
+     * @return iterable<string, array<string>>
+     */
     public static function invalidKeys(): iterable
     {
         yield 'empty' => [''];
@@ -295,6 +311,11 @@ class CacheItemPoolTest extends TestCase
         }
     }
 
+    /**
+     *
+     * @param iterable<CacheItemInterface> $items
+     * @return \Generator
+     */
     private function iterate(iterable $items): \Generator
     {
         yield from $items;
@@ -309,6 +330,10 @@ class CacheItemPoolTest extends TestCase
         self::assertSame('value', $this->pool->getItem($key)->get());
     }
 
+    /**
+     *
+     * @return iterable<string, array<string>>
+     */
     public static function saveMethods(): iterable
     {
         yield 'save' => ['save'];
@@ -333,6 +358,9 @@ class CacheItemPoolTest extends TestCase
         $this->assertMiss('foreign');
     }
 
+    /**
+     * @todo class/trait this big function
+     */
     /** @param array<mixed> $args */
     private function fakeRedis(string $command, array $args): mixed
     {
@@ -415,6 +443,56 @@ class CacheItemPoolTest extends TestCase
             case 'flushall':
                 $this->store = $this->expiries = [];
 
+                return $ok;
+            case 'hdel':
+            case 'srem':
+                $count = 0;
+                foreach (is_array($args[1]) ? $args[1] : array_slice($args, 1) as $field) {
+                    $count += (int) isset($this->store[$key][$field]);
+                    unset($this->store[$key][$field]);
+                }
+                if (($this->store[$key] ?? null) === []) {
+                    unset($this->store[$key], $this->expiries[$key]);
+                }
+
+                return $count;
+            case 'hgetall':
+                return $this->store[$key] ?? [];
+            case 'hkeys':
+                return array_map('strval', array_keys($this->store[$key] ?? []));
+            case 'hlen':
+                return count($this->store[$key] ?? []);
+            case 'sadd': // un set = tableau membre => '1'
+                $count = 0;
+                foreach (is_array($args[1]) ? $args[1] : array_slice($args, 1) as $member) {
+                    $count += (int) !isset($this->store[$key][$member]);
+                    $this->store[$key][$member] = '1';
+                }
+
+                return $count;
+            case 'smembers':
+                return array_map('strval', array_keys($this->store[$key] ?? []));
+            case 'sismember':
+                return (int) isset($this->store[$key][$args[1]]);
+            case 'ttl': // -2 : clé absente, -1 : sans expiration
+                if (!isset($this->store[$key])) {
+                    return -2;
+                }
+
+                return isset($this->expiries[$key]) ? $this->expiries[$key] - time() : -1;
+            case 'persist':
+                $had = isset($this->expiries[$key]);
+                unset($this->expiries[$key]);
+
+                return (int) $had;
+            case 'keys':
+                return array_values(array_filter(
+                    array_map('strval', array_keys($this->store)),
+                    fn (string $k) => fnmatch($key, $k)
+                ));
+            case 'ping':
+                return Status::get('PONG');
+            case 'select': // ignoré : une seule base simulée
                 return $ok;
             default:
                 self::fail("Redis command not faked: $command");
