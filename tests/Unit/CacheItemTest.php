@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace LLegaz\Cache\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Group;
+
 /**
  * Test PSR-6 implementation
  *
@@ -40,11 +42,13 @@ class CacheItemTest extends CacheEntryTest
      * get value + get key
      * test on empty pool
      */
+    #[Group('todo')]
     public function testGet(): void
     {
         $this->markTestIncomplete('todo');
     }
 
+    #[Group('todo')]
     public function testSet(): void
     {
         $this->markTestIncomplete('todo');
@@ -54,6 +58,7 @@ class CacheItemTest extends CacheEntryTest
      * get value + get key
      * test on "non empty" pool
      */
+    #[Group('todo')]
     public function testGetWithCacheHit(): void
     {
         $this->markTestIncomplete('todo');
