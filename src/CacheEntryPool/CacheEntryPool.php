@@ -103,8 +103,6 @@ class CacheEntryPool implements CacheItemPoolInterface
     {
         if ($this->isDeferred($key)) {
             unset($this->deferredItems[$key]);
-
-            return $this->isDeferred($key);
         }
 
         return $this->deleteItems([$key]);
