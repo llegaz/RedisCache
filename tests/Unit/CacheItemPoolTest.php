@@ -6,13 +6,13 @@ namespace LLegaz\Cache\Tests\Unit;
 
 use LLegaz\Cache\Pool\CacheEntryPool as SUT;
 use LLegaz\Cache\RedisEnhancedCache;
+use LLegaz\Redis\Logger\DebugLogger;
 use LLegaz\Redis\PredisClient;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Predis\Response\Status;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\InvalidArgumentException;
-use LLegaz\Redis\Logger\DebugLogger;
 
 /**
  * Test PSR-6 implementation
