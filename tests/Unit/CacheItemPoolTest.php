@@ -77,7 +77,10 @@ class CacheItemPoolTest extends TestCase
         $predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
 
         /** @var RedisEnhancedCache $cache */
-        $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))->setDoNotUseLaxRuleFlag();
+        $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))
+            ->setDoNotUseLaxRuleFlag()
+            ->setParanoid(false)
+        ;
         $this->pool = new SUT($cache);
         $this->customPool = new SUT($cache, 'custom name');
 
