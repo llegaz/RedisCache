@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Predis\Response\Status;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\InvalidArgumentException;
+use LLegaz\Redis\Logger\DebugLogger;
 
 /**
  * Test PSR-6 implementation
@@ -77,9 +78,9 @@ class CacheItemPoolTest extends TestCase
         $predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
 
         /** @var RedisEnhancedCache $cache */
-        $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))
+        $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient, new DebugLogger()))
             ->setDoNotUseLaxRuleFlag()
-            ->setParanoid(false)
+            //->setParanoid(false)
         ;
         $this->pool = new SUT($cache);
         $this->customPool = new SUT($cache, 'custom name');
