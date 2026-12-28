@@ -7,6 +7,13 @@ on:
     branches: [ main, dev ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests:
     name: Tests (PHP ${{ matrix.php }} - ${{ matrix.adapter }})
@@ -31,7 +38,7 @@ jobs:
           --health-retries 5
 
     steps:
-        # Step 1: Checkout repository code
+      # Step 1: Checkout repository code
       - name: Checkout code
         uses: actions/checkout@v7
 
@@ -40,45 +47,47 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: json, mbstring, ${{ matrix.adapter == 'phpredis' && 'redis' || ':opcache, :redis' }}
+          extensions: mbstring, ${{ matrix.adapter == 'phpredis' && 'redis' || ':opcache, :redis' }}
           coverage: none
           tools: composer:v2
 
-      # Step 3: Cache Composer dependencies (speeds up subsequent builds)
-      - name: Cache Composer dependencies
-        uses: actions/cache@v6
-        with:
-          path: |
-            vendor
-            composer.lock
-            ~/.composer/cache
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
-
-      # Step 4: Install project dependencies via Composer
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-progress --no-interaction || composer update --prefer-dist --no-progress --no-interaction
-
-      # Step 5: Validate composer.json and composer.lock structure
+      # Step 3: Validate composer.json (and composer.lock if present)
       - name: Validate composer files
         run: composer validate --strict
 
-      # Step 6: Display installed versions
+      # Step 4: Locate the Composer cache directory
+      - name: Get Composer cache dir
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      # Step 5: Cache Composer dependencies (speeds up subsequent builds)
+      - name: Cache Composer dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-v2-${{ hashFiles('**/composer.json') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-v2-
+
+      # Step 6: Install project dependencies (composer.lock not versioned)
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-progress --no-interaction
+
+      # Step 7: Display installed versions
       - name: Display versions
         run: |
           php -v
           composer --version
           composer show
 
-      # Step 7
+      # Step 8: Check code style (PSR-12)
       - name: Check code style (PSR-12)
         run: composer cs:check
-
-      # Step 8: Run entire tests suite
-      - name: Run all tests
-        run: composer test
 
       # Step 9: Static code analysis
       - name: Run static code analysis
         run: composer stan-dist
+
+      # Step 10: Run entire tests suite
+      - name: Run all tests
+        run: composer test  
