@@ -38,9 +38,24 @@ class CacheItemPoolTest extends TestCase
     /** @var array<string, int> */
     private array $expiries = [];
 
+    /** @var list<string> */
+    private array $failingCommands = [];
+
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
+
+        /**
+         * @todo yeaah you totally have to rework this !
+         */
+        \LLegaz\Redis\RedisClientsPool::setOracle([
+            'host' => 'not valid',
+            'port' => 0,
+            'scheme' => 'lol',
+            'database' => 0,
+            'persistent' => false,
+            'client_id' => 2026
+        ]);
     }
 
     /**
@@ -63,20 +78,9 @@ class CacheItemPoolTest extends TestCase
 
         /** @var RedisEnhancedCache $cache */
         $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))->setDoNotUseLaxRuleFlag();
-        //$cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $this->createPredisMock()))->setDoNotUseLaxRuleFlag();
         $this->pool = new SUT($cache);
         $this->customPool = new SUT($cache, 'custom name');
-        /**
-         * @todo yeaah you totally have to rework this !
-         */
-        \LLegaz\Redis\RedisClientsPool::setOracle([
-            'host' => 'not valid',
-            'port' => 0,
-            'scheme' => 'lol',
-            'database' => 0,
-            'persistent' => false,
-            'client_id' => 2026
-        ]);
+
     }
 
     /**
@@ -84,8 +88,8 @@ class CacheItemPoolTest extends TestCase
      */
     protected function tearDown(): void
     {
-        unset($this->pool);
-        unset($this->customPool);
+        $this->failingCommands = [];
+        unset($this->pool, $this->customPool);
     }
 
     public function testGetDefaultPoolName(): void
@@ -358,12 +362,45 @@ class CacheItemPoolTest extends TestCase
         $this->assertMiss('foreign');
     }
 
+    public function testDeleteDeferredAlsoRemovesPersistedValue(): void
+    {
+        $this->store('key', 'old');
+        $this->pool->saveDeferred($this->pool->getItem('key')->set('new'));
+
+        self::assertTrue($this->pool->deleteItem('key'));
+        $this->pool->commit();
+
+        $this->assertMiss('key');
+    }
+
+    public function testGetItemsSeesDeferred(): void
+    {
+        $this->pool->saveDeferred($this->pool->getItem('key')->set('value'));
+
+        foreach ($this->pool->getItems(['key']) as $item) {
+            self::assertTrue($item->isHit());
+            self::assertSame('value', $item->get());
+        }
+    }
+
+    public function testRedisFailureReturnsFalse(): void
+    {
+        $this->store('key', 'value');
+        $this->failingCommands = ['del', 'hdel'];
+
+        self::assertFalse($this->pool->deleteItem('key'));
+        self::assertFalse($this->pool->deleteItems(['key']));
+    }
+
     /**
      * @todo class/trait this big function
      */
     /** @param array<mixed> $args */
     private function fakeRedis(string $command, array $args): mixed
     {
+        if (in_array(strtolower($command), $this->failingCommands, true)) {
+            throw new \Predis\ClientException('simulated failure');
+        }
         foreach ($this->expiries as $key => $time) {
             if ($time <= time()) {
                 unset($this->store[$key], $this->expiries[$key]);

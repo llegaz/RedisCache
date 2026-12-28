@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace LLegaz\Cache\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\Group;
+
 /**
  * <code>RedisEnhancedCache</code> tests
  *
@@ -21,11 +23,13 @@ class RedisCacheTest extends SimpleCacheTest
      *
      * that is to say: HMGET
      */
+    #[Group('todo')]
     public function testFetchFromPool(): void
     {
         $this->markTestIncomplete('todo');
     }
 
+    #[Group('todo')]
     public function testHasInPool(): void
     {
         $this->markTestIncomplete('todo');

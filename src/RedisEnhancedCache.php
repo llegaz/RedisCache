@@ -378,7 +378,7 @@ class RedisEnhancedCache extends RedisCache
             $this->formatException($e);
         }
 
-        return $redisResponse >= 0;
+        return is_int($redisResponse) ? $redisResponse >= 0 : $redisResponse;
     }
 
     /**
