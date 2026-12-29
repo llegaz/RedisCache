@@ -68,6 +68,11 @@ class SimpleCacheTest extends RedisAdapterTestBase
             ->method('ping')
             ->willReturn(new Status('PONG'))
         ;
+        $this->predisClient
+            ->expects($this->any())
+            ->method('select')
+            ->willReturn(new Status('OK'))
+        ;
 
         $this->redisAdapter = $this->cache = new SUT(
             RedisClientInterface::DEFAULTS['host'],

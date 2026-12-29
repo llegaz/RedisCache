@@ -13,7 +13,7 @@ namespace LLegaz\Cache\Tests;
  */
 class TestState
 {
-    public static bool $adapterClassDisplayed = false;
+    //public static bool $adapterClassDisplayed = false;
 
     /**
      * keep the persistent connection to redis server id

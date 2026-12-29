@@ -7,7 +7,7 @@ namespace LLegaz\Cache\Tests\Integration;
 use Cache\IntegrationTests\CachePoolTest;
 use LLegaz\Cache\Pool\CacheEntryPool as SUT;
 use LLegaz\Cache\RedisEnhancedCache;
-use LLegaz\Cache\Tests\TestState;
+use LLegaz\Redis\Tests\TestState;
 use PHPUnit\Framework\Attributes\Before;
 use Psr\Cache\CacheItemPoolInterface;
 

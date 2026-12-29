@@ -414,10 +414,6 @@ class CacheItemPoolTest extends TestCase
         $ok = Status::get('OK');
 
         switch (strtolower($command)) {
-            case 'client':
-                return strtolower((string) ($args[0] ?? '')) === 'list'
-                    ? [['id' => '1', 'addr' => '127.0.0.1:50000', 'name' => '', 'db' => '0', 'cmd' => 'client']]
-                    : $ok;
             case 'get':
                 return $this->store[$key] ?? null;
             case 'mget':
@@ -532,7 +528,7 @@ class CacheItemPoolTest extends TestCase
                 ));
             case 'ping':
                 return Status::get('PONG');
-            case 'select': // ignoré : une seule base simulée
+            case 'select': // no DB switch
                 return $ok;
             default:
                 self::fail("Redis command not faked: $command");

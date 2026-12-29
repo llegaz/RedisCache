@@ -7,7 +7,8 @@ namespace LLegaz\Cache\Tests\Integration;
 use Cache\IntegrationTests\CachePoolTest;
 use LLegaz\Cache\Pool\CacheEntryPool as SUT;
 use LLegaz\Cache\RedisEnhancedCache;
-use LLegaz\Cache\Tests\TestState;
+use LLegaz\Cache\Tests\TestState as pcState;
+use LLegaz\Redis\Tests\TestState;
 use PHPUnit\Framework\Attributes\Before;
 use Psr\Cache\CacheItemPoolInterface;
 
@@ -128,7 +129,7 @@ class PoolIntegrationWithPCTest extends CachePoolTest
         /**
          * @todo handle persistent conn id
          */
-        if (!TestState::$pid) {
+        if (!pcState::$pid) {
 
         }
         /**
