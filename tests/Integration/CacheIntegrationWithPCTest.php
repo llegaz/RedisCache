@@ -6,7 +6,8 @@ namespace LLegaz\Cache\Tests\Integration;
 
 use Cache\IntegrationTests\SimpleCacheTest;
 use LLegaz\Cache\RedisCache as SUT;
-use LLegaz\Cache\Tests\TestState;
+use LLegaz\Cache\Tests\TestState as pcState;
+use LLegaz\Redis\Tests\TestState;
 use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\SimpleCache\CacheInterface;
@@ -353,7 +354,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
         /**
          * @todo handle persistent conn id
          */
-        if (!TestState::$pid) {
+        if (!pcState::$pid) {
 
         }
         /**
@@ -365,9 +366,6 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
             TestState::$adapterClassDisplayed = true;
             fwrite(STDERR, PHP_EOL);
             dump($client->toString() . ' adapter used.');
-            /*   $this->assertTrue(TestState::$adapterClassDisplayed);
-               $this->assertTrue($sut instanceof \LLegaz\Redis\RedisAdapter);
-               $this->assertTrue($client instanceof \LLegaz\Redis\RedisClientInterface);*/
         }
 
         return $sut->setDoNotUseLaxRuleFlag();

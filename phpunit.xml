@@ -18,8 +18,12 @@
 >
 
     <testsuites>
+        <testsuite name="first">
+            <file>tests/Unit/RedisCheckTest.php</file>
+        </testsuite>
         <testsuite name="unit">
             <directory>tests/Unit</directory>
+            <exclude>tests/Unit/RedisCheckTest.php</exclude>
         </testsuite>
         <testsuite name="integration">
             <directory>tests/Integration</directory>

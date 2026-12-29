@@ -76,6 +76,11 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
             ->method('ping')
             ->willReturn(true)
         ;
+        $this->redisClient
+            ->expects($this->any())
+            ->method('select')
+            ->willReturn(true)
+        ;
         $this->cache = $this->redisAdapter = new SUT(
             RedisClientInterface::DEFAULTS['host'],
             RedisClientInterface::DEFAULTS['port'],

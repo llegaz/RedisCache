@@ -5,4 +5,5 @@
 require_once './.phpunit';
 define('SKIP_FUNCTIONAL_TESTS', false);
 define('SKIP_INTEGRATION_TESTS', false);
-define('LLEGAZ_DEBUG', true);
+$isCI = getenv('CI') === 'true' || getenv('GITHUB_ACTIONS') === 'true';
+define('LLEGAZ_DEBUG', $isCI?false:true);
