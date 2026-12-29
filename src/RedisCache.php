@@ -107,15 +107,12 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @param bool $allDBs whether to clear all redis dbs or the currently selected only
      * @return bool true on success and false on failure.
      * @throws \LLegaz\Redis\Exception\ConnectionLostException
-     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function clear(bool $allDBs = false): bool
     {
         if (!$this->isConnected()) {
             $this->throwCLEx();
         }
-
-        $throwed = null;
 
         try {
             if ($allDBs) {
@@ -128,13 +125,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
             }
         } catch (\Throwable $t) {
             $redisResponse = null;
-            $throwed = $t;
             $this->formatException($t);
         } finally {
-            if ($throwed instanceof \LLegaz\Redis\Exception\LocalIntegrityException) {
-
-                throw $throwed;
-            }
 
             return (
                 $redisResponse === true ||
@@ -418,12 +410,12 @@ class RedisCache extends RedisAdapter implements CacheInterface
     /**
      * @todo maybe test this serialization process more in depth
      *
-     * @param string $key
+     * @param mixed $key
      * @param mixed $value
      * @return void
      * @throws \InvalidArgumentException
      */
-    protected function checkKeyValuePair(string $key, mixed &$value): void
+    protected function checkKeyValuePair(mixed $key, mixed &$value): void
     {
         $this->checkKeyValidity($key);
         if (!is_string($value)) {
@@ -433,6 +425,8 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
                 throw new InvalidArgumentException('RedisCache says "bad value, can\'t serialize it"');
             }
+        } elseif (!$this->exists($value)) {
+            throw new InvalidArgumentException('The value: ' . $value . ' isn\'t accepted');
         }
     }
 
@@ -466,6 +460,11 @@ class RedisCache extends RedisAdapter implements CacheInterface
                     $len
                 )
             );
+        }
+
+        if (!$this->exists($key)) {
+
+            throw new InvalidKeyException('This cache key is reserved');
         }
 
         // Whitespace causes issues in Redis CLI and debugging
@@ -563,7 +562,16 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
     public function exist(mixed $value): bool
     {
-        if (is_string($value) && strlen($value) && $value === self::DOES_NOT_EXIST) {
+        if (is_string($value)) {
+            return $this->exists($value);
+        }
+
+        return true;
+    }
+
+    public function exists(string $value): bool
+    {
+        if (strlen($value) && $value === self::DOES_NOT_EXIST) {
             return false;
         }
 

@@ -162,22 +162,14 @@ class RedisEnhancedCache extends RedisCache
          */
         $cnt = count($values);
         if ($cnt > 1) {
+
             return $this->getRedis()->hmset($pool, $values) == 'OK';
         } elseif ($cnt === 1) {
-            $key = array_keys($values)[0];
+            $key = array_key_first($values);
+            //dd($values);
             $value = $values[$key];
-            if (!$this->exist($value)) {
-                /**
-                 * @todo test this specific scenario (maybe apply it to hmset ?)
-                 * @todo and maybe refactor that exception handling system inherited from previous project (redis-adapter)
-                 *
-                 * because all values are authorized except this predefined value to sort actual existing values internally...
-                 */
-                $e = new InvalidArgumentException('The value: ' . $value . ' isn\'t accepted');
-                $this->formatException($e);
-                $this->throwUEx();
-            }
             if ($value !== null) {
+
                 //hset should returns the number of fields stored for a single key (always one here)
                 return $this->getRedis()->hset($pool, $key, $value) >= 0;
             }
