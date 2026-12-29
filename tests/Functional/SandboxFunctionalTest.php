@@ -16,10 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Bac à sable fonctionnel pour tester rapidement du code comme en CLI.
- *
- * Exécution :
- *   vendor/bin/phpunit tests/Functional/SandboxFunctionalTest.php
- *   vendor/bin/phpunit --filter testPlayground tests/Functional/SandboxFunctionalTest.php
+ * 
  */
 final class SandboxFunctionalTest extends TestCase
 {
@@ -40,14 +37,16 @@ final class SandboxFunctionalTest extends TestCase
         $this->log($return == 1 ? '' : 'x');
     }
 
-    public function testStoreToPoolWithInvalidKeyException() {
+    public function testStoreToPoolWithInvalidKeyException(): void
+    {
         $rec = new \LLegaz\Cache\RedisEnhancedCache();
         $this->expectException(\LLegaz\Cache\Exception\InvalidKeyException::class);
-        $return = $rec->storeToPool(['%=%=% item does not exist %=%=%' => 'fooo', '%=%=% item does not exist %=%=%' => 'baar']);
+        $return = $rec->storeToPool(['%=%=% item does not exist %=%=%' => 'fooo']);
         $this->log($return);
     }
 
-    public function testStoreToPoolWithInvalidArgumentException() {
+    public function testStoreToPoolWithInvalidArgumentException(): void
+    {
         $rec = new \LLegaz\Cache\RedisEnhancedCache();
         $this->expectException(\LLegaz\Cache\Exception\InvalidArgumentException::class);
         $return = $rec->storeToPool(['fooo' => '%=%=% item does not exist %=%=%', 'baar' => '%=%=% item does not exist %=%=%']);

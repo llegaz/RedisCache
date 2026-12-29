@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace LLegaz\Cache;
 
-use LLegaz\Cache\Exception\InvalidArgumentException;
 use LLegaz\Cache\Exception\InvalidKeyException;
 
 /**
@@ -124,7 +123,7 @@ class RedisEnhancedCache extends RedisCache
      * @todo rework exception handling and returns
      * @todo test this specific scenario (maybe apply it to hmset ?)
      *
-     * @param array<string, mixed> $values A flat array of key => value pairs to store in GIVEN POOL name
+     * @param array<scalar|string|object, mixed> $values A flat array of key => value pairs to store in GIVEN POOL name
      *                      Keys must be strings or integers, values can be any serializable type
      * @param string $pool the pool name
      *
