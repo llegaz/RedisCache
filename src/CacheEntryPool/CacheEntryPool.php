@@ -350,9 +350,13 @@ class CacheEntryPool implements CacheItemPoolInterface
         }
 
         $deferred = [];
+        $ttl = null;
         foreach ($this->deferredItems as $key => $item) {
             if (!$this->isExpired($item)) {
                 $deferred[$key] = $item->get();
+                if ($item->getTTL() > 0) {
+                    $ttl = $item->getTTL();
+                }
             } else {
                 // clear cache of expired item
                 $this->deleteItem($item->getKey());
