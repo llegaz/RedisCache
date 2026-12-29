@@ -166,12 +166,14 @@ class RedisEnhancedCache extends RedisCache
             return $this->getRedis()->hmset($pool, $values) == 'OK';
         } elseif ($cnt === 1) {
             $key = array_key_first($values);
-            //dd($values);
             $value = $values[$key];
             if ($value !== null) {
 
-                //hset should returns the number of fields stored for a single key (always one here)
-                return $this->getRedis()->hset($pool, $key, $value) >= 0;
+                /**
+                 * hset should returns the number of fields stored for a single key
+                 * (always one here or 0 on overwrite with php-redis)
+                 */
+                return $this->getRedis()->hset($pool, (string) $key, $value) >= 0;
             }
         }
 
