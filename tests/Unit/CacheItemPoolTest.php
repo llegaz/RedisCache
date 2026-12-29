@@ -6,7 +6,6 @@ namespace LLegaz\Cache\Tests\Unit;
 
 use LLegaz\Cache\Pool\CacheEntryPool as SUT;
 use LLegaz\Cache\RedisEnhancedCache;
-use LLegaz\Redis\Logger\DebugLogger;
 use LLegaz\Redis\PredisClient;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -78,9 +77,9 @@ class CacheItemPoolTest extends TestCase
         $predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
 
         /** @var RedisEnhancedCache $cache */
-        $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient, new DebugLogger()))
+        $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))
             ->setDoNotUseLaxRuleFlag()
-            //->setParanoid(false)
+            ->setParanoid(false)
         ;
         $this->pool = new SUT($cache);
         $this->customPool = new SUT($cache, 'custom name');
