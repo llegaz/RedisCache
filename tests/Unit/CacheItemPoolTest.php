@@ -74,7 +74,18 @@ class CacheItemPoolTest extends TestCase
             ->method('disconnect')
             ->willReturnSelf()
         ;
-        $predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
+        //$predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
+        /**
+         * fakeRedis debug helper
+         */
+        $predisClient->method('__call')->willReturnCallback(function (string $c, array $a) {
+            try {
+                return $this->fakeRedis($c, $a);
+            } catch (\Throwable $e) {
+                fwrite(STDERR, "\n$c => " . get_class($e) . ': ' . $e->getMessage() . "\n");
+                throw $e;
+            }
+        });
 
         /** @var RedisEnhancedCache $cache */
         $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))
@@ -384,13 +395,18 @@ class CacheItemPoolTest extends TestCase
             self::assertTrue($item->isHit());
             self::assertSame('value', $item->get());
         }
+
+        /**
+         * @todo remove this and understand what is happening on destructor call
+         */
+        self::assertTrue($this->pool->commit());
     }
 
     public function testNumericKey(): void
     {
-        $this->store('123', 'value');
+        self::assertTrue($this->pool->save($this->pool->getItem('123')->set('value')));
 
-        self::assertSame('value', $this->customPool->getItem('123')->get());
+        self::assertSame('value', $this->pool->getItem('123')->get());
     }
 
     public function testRedisFailureReturnsFalse(): void
