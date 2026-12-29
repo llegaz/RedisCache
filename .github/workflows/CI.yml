@@ -91,4 +91,4 @@ jobs:
 
       # Step 10: Run entire tests suite
       - name: Run all tests
-        run: composer test  
+        run: composer test
