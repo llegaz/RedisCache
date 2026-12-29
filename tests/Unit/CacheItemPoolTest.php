@@ -79,11 +79,11 @@ class CacheItemPoolTest extends TestCase
         /** @var RedisEnhancedCache $cache */
         $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))
             ->setDoNotUseLaxRuleFlag()
-            ->setParanoid(false)
+            //->setParanoid(false)
         ;
         $this->pool = new SUT($cache);
-        $this->customPool = new SUT($cache, 'custom name');
-
+        $cache2 = clone $cache;
+        $this->customPool = new SUT($cache2->setAllKeysToStringFlag(), 'custom name');
     }
 
     /**
@@ -384,6 +384,13 @@ class CacheItemPoolTest extends TestCase
             self::assertTrue($item->isHit());
             self::assertSame('value', $item->get());
         }
+    }
+
+    public function testNumericKey(): void
+    {
+        $this->store('123', 'value');
+
+        self::assertSame('value', $this->customPool->getItem('123')->get());
     }
 
     public function testRedisFailureReturnsFalse(): void
