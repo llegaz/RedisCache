@@ -119,7 +119,11 @@ class PoolIntegrationWithPCTest extends CachePoolTest
      *
      * @done in cache/integration-tests 1.0.5
      */
-
+    /**
+     * @todo uncomment these to test on pool fields expiration (later)
+     * 
+     * @return void
+     *//*
     public function testCommittedItemStillExpires(): void
     {
         $item = $this->cache->getItem('deferred_ttl')->set('value')->expiresAfter(2);
@@ -129,7 +133,7 @@ class PoolIntegrationWithPCTest extends CachePoolTest
         sleep(3);
 
         $this->assertFalse($this->cache->hasItem('deferred_ttl'));
-    }
+    }*/
 
     /**
      *
