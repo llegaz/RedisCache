@@ -27,14 +27,29 @@ final class SandboxFunctionalTest extends TestCase
     public function playground(): void
     {
         $this->expectNotToPerformAssertions();
-        //$rec = (new \LLegaz\Cache\RedisEnhancedCache());
+        $rec = (new \LLegaz\Cache\RedisEnhancedCache());
         $rec = (new \LLegaz\Cache\RedisEnhancedCache())->setAllKeysToStringFlag();
         $return = $rec->storeToPool(['fooo', 'baar']);
-        $this->log($return);
+        $this->log($return == 1 ? '' : 'x');
         $return = $rec->storeToPool(['fooo']);
-        $this->log($return);
+        $this->log($return == 1 ? '' : 'x');
+
+        $return = $rec->getRedis()->hset('test', (string) 0, 'fooo');
+        $this->log($return == 1 ? '' : 'x');
+        $return = $rec->getRedis()->hmset('test', ['fooo', 'baar']);
+        $this->log($return == 1 ? '' : 'x');
+    }
+
+    public function testStoreToPoolWithInvalidKeyException() {
+        $rec = new \LLegaz\Cache\RedisEnhancedCache();
+        $this->expectException(\LLegaz\Cache\Exception\InvalidKeyException::class);
         $return = $rec->storeToPool(['%=%=% item does not exist %=%=%' => 'fooo', '%=%=% item does not exist %=%=%' => 'baar']);
         $this->log($return);
+    }
+
+    public function testStoreToPoolWithInvalidArgumentException() {
+        $rec = new \LLegaz\Cache\RedisEnhancedCache();
+        $this->expectException(\LLegaz\Cache\Exception\InvalidArgumentException::class);
         $return = $rec->storeToPool(['fooo' => '%=%=% item does not exist %=%=%', 'baar' => '%=%=% item does not exist %=%=%']);
         $this->log($return);
     }
@@ -42,7 +57,7 @@ final class SandboxFunctionalTest extends TestCase
     private function log(mixed ...$vars): void
     {
         foreach ($vars as $var) {
-            fwrite(STDERR, print_r($var, true) . PHP_EOL);
+            fwrite(STDERR, print_r($var, true)/* . PHP_EOL*/);
         }
     }
 }
