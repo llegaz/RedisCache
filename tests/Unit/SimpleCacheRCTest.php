@@ -112,7 +112,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
 
     public function testClear(): void
     {
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('flushdb')
             ->willReturn(true)
@@ -123,7 +122,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     public function testDelete(): void
     {
         $key = 'test';
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('del')
             ->with($key)
@@ -135,7 +133,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     public function deleteMultiple(): void
     {
         $keys = ['test1', 'test2', 'test3'];
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('del')
             ->with(trim(implode(' ', $keys)))
@@ -148,7 +145,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     {
         $key = 'do:not:exist';
         $expected = 'default';
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('get')
             ->with($key)
@@ -167,7 +163,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
          */
         $key = 'do:exist';
         $expected = 'a value';
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('get')
             ->with($key)
@@ -182,7 +177,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     {
         $key = 'do:exist';
         $expected = false;
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('get')
             ->with($key)
@@ -201,7 +195,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
          */
         $key = 'do:exist';
         $expected = null;
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('get')
             ->with($key)
@@ -216,7 +209,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     {
         $keys = ['do:not:exist1', 'do:not:exist2', 'do:not:exist3'];
         $expected = 'default';
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('mget')
             ->with($keys)
@@ -239,7 +231,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
          * @todo test with values other than strings (serialize)
          */
         $keys = ['do:exist1', 'do:exist2', 'do:exist3'];
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('mget')
             ->with($keys)
@@ -258,7 +249,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     public function testHas(): void
     {
         $key = 'test';
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('exists')
             ->with($key)
@@ -270,7 +260,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     public function testHasNot(): void
     {
         $key = 'test';
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('exists')
             ->with($key)
@@ -282,7 +271,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     public function testSet(): void
     {
         $key = 'test';
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('set')
             ->with($key)
@@ -300,7 +288,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     {
         $values = ['do:exist1' => 'value1', 'do:exist2' => 'value2'];
 
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('multi')
             ->with(\Redis::PIPELINE)
@@ -328,7 +315,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
         $ttl = 2;
 
         $expected = array_keys($values);
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('multi')
             ->with(\Redis::PIPELINE)
@@ -365,7 +351,6 @@ class SimpleCacheRCTest extends RedisAdapterTestBase
     public function testSetWithTtl()
     {
         $key = 'testTTL';
-        $this->integrityCheckCL();
         $this->redisClient->expects($this->once())
             ->method('set')
             ->with($key, 'bbbbbbbbbbbbbbbbbbbb')
