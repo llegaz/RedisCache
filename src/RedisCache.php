@@ -107,6 +107,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @param bool $allDBs whether to clear all redis dbs or the currently selected only
      * @return bool true on success and false on failure.
      * @throws \LLegaz\Redis\Exception\ConnectionLostException
+     * @throws \LLegaz\Redis\Exception\LocalIntegrityException
      */
     public function clear(bool $allDBs = false): bool
     {
@@ -155,11 +156,12 @@ class RedisCache extends RedisAdapter implements CacheInterface
         try {
             $redisResponse = $this->getRedis()->del($key);
         } catch (\Throwable $t) {
-            $redisResponse = null;
             $this->formatException($t);
-        } finally {
-            return ($redisResponse >= 0) ? true : false;
+
+            return false;
         }
+
+        return is_int($redisResponse);
     }
 
     /**
@@ -186,11 +188,12 @@ class RedisCache extends RedisAdapter implements CacheInterface
         try {
             $redisResponse = $this->getRedis()->del($keys);
         } catch (\Throwable $t) {
-            $redisResponse = null;
             $this->formatException($t);
-        } finally {
-            return ($redisResponse >= 0) ? true : false;
+
+            return false;
         }
+
+        return is_int($redisResponse);
     }
 
     /**
@@ -379,6 +382,10 @@ class RedisCache extends RedisAdapter implements CacheInterface
         $this->begin();
         $newValues = [];
         foreach ($values as $key => $value) {
+            // address an anoying PHP issue with array key the string '123' becomes 123 (integer)
+            if (is_int($key)) {
+                $key = (string) $key;
+            }
             if (!is_string($key)) {
                 $key = $this->keyToString($key);
             }
@@ -391,7 +398,6 @@ class RedisCache extends RedisAdapter implements CacheInterface
                 'RedisCache says "empty keys/values set returned after filtering operation"'
             );
         }
-
         if ($ttl instanceof \DateInterval) {
             $ttl = Utils::dateIntervalToSeconds($ttl);
         }
@@ -464,7 +470,12 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
         if (!$this->exists($key)) {
 
-            throw new InvalidKeyException('This cache key is reserved');
+            throw new InvalidKeyException(
+                sprintf(
+                    'Wrong cache key(reserved keyword): %s',
+                    $key
+                )
+            );
         }
 
         // Whitespace causes issues in Redis CLI and debugging
@@ -473,9 +484,11 @@ class RedisCache extends RedisAdapter implements CacheInterface
             throw new InvalidKeyException('Cache key cannot contain whitespace');
         }
 
+        $regexError = 'backslash or curly bracket';
         if ($this->doNotUseLaxRule) {
             // enforce PSR specificaiton strictly
             $regex = '#[{}()/\\\\@:]#';
+            $regexError = 'PSR reserved characters like: `{}()/\@:`';
         } else {
             /**
              * - DEFAULT BEHAVIOR -
@@ -488,7 +501,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
         }
         if (preg_match($regex, $key)) {
 
-            throw new InvalidKeyException('Cache key cannot contain backslash or curly bracket');
+            throw new InvalidKeyException('Cache key cannot contain ' . $regexError);
         }
     }
 
@@ -526,6 +539,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
         }
 
         if (!is_string($key)) {
+
             throw new InvalidKeyException();
         }
 

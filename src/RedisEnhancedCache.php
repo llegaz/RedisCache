@@ -149,6 +149,10 @@ class RedisEnhancedCache extends RedisCache
          * check keys arguments are valid, and values are all stored as <b>strings</b>
          */
         foreach ($values as $key => $value) {
+            // address an anoying PHP issue with array key the string '123' becomes 123 (integer)
+            if (is_int($key)) {
+                $key = (string) $key;
+            }
             $this->checkKeyValuePair($key, $value);
             /**
              * @warning data values are serialized by ref in <code>checkKeyValuePair</code> above
