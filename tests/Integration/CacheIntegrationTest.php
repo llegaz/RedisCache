@@ -6,7 +6,7 @@ namespace LLegaz\Cache\Tests\Integration;
 
 use Cache\IntegrationTests\SimpleCacheTest;
 use LLegaz\Cache\RedisCache as SUT;
-use LLegaz\Cache\Tests\TestState;
+use LLegaz\Redis\Tests\TestState;
 use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\SimpleCache\CacheInterface;
@@ -308,7 +308,7 @@ class CacheIntegrationTest extends SimpleCacheTest
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
         }
 
-        $this->expectException('\TypeError');
+        $this->expectException(TypeError::class);
         $this->cache->set('key', 'value', $ttl);
     }
 
@@ -318,7 +318,7 @@ class CacheIntegrationTest extends SimpleCacheTest
             $this->markTestSkipped($this->skippedTests[__FUNCTION__]);
         }
 
-        $this->expectException('\TypeError');
+        $this->expectException(TypeError::class);
         /** @phpstan-ignore argument.type */
         $this->cache->setMultiple('key');
     }
