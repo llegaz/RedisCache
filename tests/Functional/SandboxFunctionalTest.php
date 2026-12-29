@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Bac à sable fonctionnel pour tester rapidement du code comme en CLI.
- * 
+ *
  */
 final class SandboxFunctionalTest extends TestCase
 {

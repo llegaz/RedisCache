@@ -109,7 +109,20 @@ class PoolIntegrationTest extends CachePoolTest
 
     /**
      *  @todo TypeError suite tests needed see <code>CacheIntegrationTest</code> class
+     *
+     * @done in cache/integration-tests 1.0.5
      */
+
+    public function testCommittedItemStillExpires(): void
+    {
+        $item = $this->cache->getItem('deferred_ttl')->set('value')->expiresAfter(2);
+        $this->cache->saveDeferred($item);
+        $this->cache->commit();
+
+        sleep(3);
+
+        $this->assertFalse($this->cache->hasItem('deferred_ttl'));
+    }
 
     /**
      *
