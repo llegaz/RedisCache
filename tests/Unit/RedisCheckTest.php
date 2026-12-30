@@ -8,9 +8,8 @@ use LLegaz\Redis\RedisAdapter as SUT;
 use LLegaz\Redis\RedisClientInterface;
 
 /**
- * RC = Redis client instead of predis
- *
- *
+ * Print first in CLI...
+ * 
  * @author Laurent LEGAZ <laurent@legaz.eu>
  */
 class RedisCheckTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase

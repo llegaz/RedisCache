@@ -38,14 +38,14 @@ use Psr\Cache\CacheItemPoolInterface;
 class CacheEntryPool implements CacheItemPoolInterface
 {
     /** @var RedisEnhancedCache&\Psr\SimpleCache\CacheInterface */
-    private RedisEnhancedCache $cache;
+    private readonly RedisEnhancedCache $cache;
 
     /**
      * <b>Immutable</b>
      *
-     * @var string|null
+     * @var string
      */
-    private ?string $poolName = null;
+    private readonly string $poolName;
 
     /** @var array<string, mixed> */
     private array $deferredItems = [];
@@ -407,7 +407,7 @@ class CacheEntryPool implements CacheItemPoolInterface
     protected function getPoolName(string $poolSuffix): string
     {
         $poolName = RedisEnhancedCache::DEFAULT_POOL;
-        if (strlen($poolSuffix)) {
+        if ($poolSuffix !== '') {
             $poolSuffix = str_replace(
                 ['\\', '*', '?', '[', ']', ' '],
                 ['', '_', '_', '', '', '_'],
