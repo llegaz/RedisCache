@@ -74,19 +74,24 @@ class CacheItemPoolTest extends TestCase
             ->method('disconnect')
             ->willReturnSelf()
         ;
-        //$predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
-        /**
-         * fakeRedis debug helper
-         */
-        $predisClient->method('__call')->willReturnCallback(function (string $c, array $a) {
-            try {
-                return $this->fakeRedis($c, $a);
-            } catch (\Throwable $e) {
-                fwrite(STDERR, "\n$c => " . get_class($e) . ': ' . $e->getMessage() . "\n");
 
-                throw $e;
-            }
-        });
+        /**
+         * fakeRedis debug helper (used only for local dev)
+         */
+        if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {
+            $predisClient->method('__call')->willReturnCallback(function (string $c, array $a) {
+                try {
+                    return $this->fakeRedis($c, $a);
+                } catch (\Throwable $e) {
+                    fwrite(STDERR, "\n$c => " . get_class($e) . ': ' . $e->getMessage() . "\n");
+
+                    throw $e;
+                }
+            });
+        } else {
+            $predisClient->method('__call')->willReturnCallback($this->fakeRedis(...));
+        }
+
 
         /** @var RedisEnhancedCache $cache */
         $cache = (new RedisEnhancedCache('not valid', 0, null, 'lol', 0, false, $predisClient))

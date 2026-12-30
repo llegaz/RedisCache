@@ -226,34 +226,32 @@ class RedisEnhancedCache extends RedisCache
 
                     return $value;
                 }
-
                 break;
             case 'array':
-                if (count($key) === 1) {
-                    // redirect to string's or integer's case
-                    return $this->fetchFromPool(reset($key), $pool);
-                }
-                if (count($key) > 1) {
-                    $this->checkKeysValidity($key);
-                    $this->begin();
-                    $data = array_combine(
-                        array_values($key),
-                        array_values($this->getRedis()->hmget($pool, $key))
-                    );
+                switch (count($key)) {
+                    case 0: return [];
+                    case 1: // redirect to string's or integer's case
 
-                    foreach ($data as $key => $value) {
-                        if (is_string($value)) {
-                            $data[$key] = $this->setCorrectValue($value);
-                        } else {
-                            $data[$key] = self::DOES_NOT_EXIST;
+                        return $this->fetchFromPool(reset($key), $pool);
+                    default:
+                        $this->checkKeysValidity($key);
+                        $this->begin();
+                        $data = array_combine(
+                            array_values($key),
+                            array_values($this->getRedis()->hmget($pool, $key))
+                        );
+                        foreach ($data as $key => $value) {
+                            if (is_string($value)) {
+                                $data[$key] = $this->setCorrectValue($value);
+                            } else {
+                                $data[$key] = self::DOES_NOT_EXIST;
+                            }
                         }
-                    }
 
-                    return $data;
+                        return $data;
                 }
-
-                break;
             default:
+
                 throw new InvalidKeyException('Invalid Parameter');
         }
 
