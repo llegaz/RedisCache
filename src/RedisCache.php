@@ -180,7 +180,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
     public function deleteMultiple(iterable $keys): bool
     {
         $keys = $this->checkKeysValidity($keys);
-        if (!count($keys)) {
+        if (empty($keys)) {
             return true;
         }
         $this->begin();
@@ -267,7 +267,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
                 }
             }
         } catch (\Throwable $t) {
-            if (!count($values)) {
+            if (empty($values)) {
                 $values = array_fill(0, count($keys), $default);
             }
             $this->formatException($t);
@@ -392,7 +392,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
             $this->checkKeyValuePair($key, $value);
             $newValues[$key] = $value;
         }
-        if (!count($newValues)) {
+        if (empty($newValues)) {
 
             throw new InvalidArgumentException(
                 'RedisCache says "empty keys/values set returned after filtering operation"'
