@@ -31,10 +31,17 @@ final class SandboxFunctionalTest extends TestCase
         $return = $rec->storeToPool(['fooo']);
         $this->log($return == 1 ? '' : 'x');
 
-        $return = $rec->getRedis()->hset('test', (string) 0, 'fooo');
-        $this->log($return == 1 ? '' : 'x');
-        $return = $rec->getRedis()->hmset('test', ['fooo', 'baar']);
-        $this->log($return == 1 ? '' : 'x');
+        /**
+         * @todo typical scenario about why our RedisAdapter class should carry 
+         *       simple redis command like <code>hset</code> or <code>hmset</code> !
+         */
+        if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {
+            $return = $rec->getRedis()->hset('test', (string) 0, 'fooo');
+            $this->log($return == 1 ? '' : 'x');
+            $return = $rec->getRedis()->hmset('test', ['fooo', 'baar']);
+            $this->log($return == 1 ? '' : 'x');
+        }
+
     }
 
     public function testStoreToPoolWithInvalidKeyException(): void

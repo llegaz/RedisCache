@@ -224,7 +224,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
         } catch (\Throwable $t) {
             $this->formatException($t);
         } finally {
-            if ($toReturn === self::DOES_NOT_EXIST) {
+            if (!$this->exist($toReturn)) {
                 $toReturn = $default;
             }
 
@@ -585,7 +585,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
 
     public function exists(string $value): bool
     {
-        if (strlen($value) && $value === self::DOES_NOT_EXIST) {
+        if ($value !== '' && $value === self::DOES_NOT_EXIST) {
             return false;
         }
 
