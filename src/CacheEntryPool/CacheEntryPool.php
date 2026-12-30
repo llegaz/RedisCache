@@ -114,6 +114,10 @@ class CacheEntryPool implements CacheItemPoolInterface
      */
     public function deleteItems(array $keys): bool
     {
+        if (empty($keys)) {
+
+            return true;
+        }
         foreach ($keys as $key) {
             if ($this->isDeferred($key)) {
                 unset($this->deferredItems[$key]);
@@ -344,19 +348,19 @@ class CacheEntryPool implements CacheItemPoolInterface
      */
     public function commit(): bool
     {
-        if (!count($this->deferredItems)) {
+        if (empty($this->deferredItems)) {
 
             return true;
         }
 
         $deferred = [];
-        $ttl = null;
+        //$ttl = null;
         foreach ($this->deferredItems as $key => $item) {
             if (!$this->isExpired($item)) {
                 $deferred[$key] = $item->get();
-                if ($item->getTTL() > 0) {
+                /*if ($item->getTTL() > 0) {
                     $ttl = $item->getTTL();
-                }
+                }*/
             } else {
                 // clear cache of expired item
                 $this->deleteItem($item->getKey());

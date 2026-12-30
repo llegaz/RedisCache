@@ -83,6 +83,7 @@ class CacheItemPoolTest extends TestCase
                 return $this->fakeRedis($c, $a);
             } catch (\Throwable $e) {
                 fwrite(STDERR, "\n$c => " . get_class($e) . ': ' . $e->getMessage() . "\n");
+
                 throw $e;
             }
         });
