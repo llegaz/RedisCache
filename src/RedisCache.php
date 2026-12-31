@@ -424,7 +424,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
     protected function checkKeyValuePair(mixed $key, mixed &$value): void
     {
         $this->checkKeyValidity($key);
-        if (!is_string($value)) {
+        if (!is_string($value) || $this->looksSerialized($value)) {
             try {
                 $value = serialize($value);
             } catch (\Throwable $t) {
@@ -434,6 +434,14 @@ class RedisCache extends RedisAdapter implements CacheInterface
         } elseif (!$this->exists($value)) {
             throw new InvalidArgumentException('The value: ' . $value . ' isn\'t accepted');
         }
+    }
+
+    private function looksSerialized(string $value): bool
+    {
+        return preg_match(
+            '/\A(?:N;|[bid]:|s:\d+:"|a:\d+:\{|[OCE]:\d+:")/',
+            $value
+        ) === 1;
     }
 
     /**
@@ -557,11 +565,15 @@ class RedisCache extends RedisAdapter implements CacheInterface
     protected function setCorrectValue(string &$value): mixed
     {
         /**
-         * @todo refactor to manage allowed classes like:
-         * <code>unserialize($payload, ['allowed_classes' => [User::class, DateTimeImmutable::class]])</code>
+         * @todo refactor to manage allowed classes like: (could be a nice feature for high needs in security 
+         *       apps but this fix normally make injection less probable ?)
+         *  <code>unserialize($payload, ['allowed_classes' => [User::class, DateTimeImmutable::class]])</code>
          */
+        if (!$this->looksSerialized($value)) {
+            return $value; // raw
+        }
         try {
-            $tmp = @unserialize(trim($value));
+            $tmp = @unserialize($value);
         } catch (\Throwable $t) {
             $tmp = self::DOES_NOT_EXIST;
             $this->formatException($t);
