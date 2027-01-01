@@ -226,6 +226,7 @@ class RedisEnhancedCache extends RedisCache
 
                     return $value;
                 }
+
                 break;
             case 'array':
                 switch (count($key)) {
@@ -250,6 +251,7 @@ class RedisEnhancedCache extends RedisCache
 
                         return $data;
                 }
+                // no break
             default:
 
                 throw new InvalidKeyException('Invalid Parameter');

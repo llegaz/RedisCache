@@ -1,12 +1,12 @@
 <?php
+
 /**
- * @todo review and make this work (tests here are disabled with annotation require below)
- *        -- requires PHP >= 99
- * 
+ * (tests can be disabled with annotation @ requires PHP >= 99)
+ *
  */
 declare(strict_types=1);
 
-use LLegaz\Redis\RedisCache; // à adapter
+use LLegaz\Cache\RedisCache;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -18,7 +18,7 @@ final class Bomb
     }
 }
 
-/** @requires PHP >= 99 */
+/** @ requires PHP >= 99 */
 final class SetCorrectValueTest extends TestCase
 {
     private function decode(string $value): mixed
@@ -35,11 +35,11 @@ final class SetCorrectValueTest extends TestCase
         return $method->invokeArgs($cache, [&$value]);
     }
 
+
+
     public function testNeverThrows(): void
     {
-        $expected = (new \ReflectionClass(RedisCache::class))->getConstant('DOES_NOT_EXIST');
-
-        self::assertSame($expected, $this->decode(serialize(new Bomb())));
+        self::assertSame(RedisCache::DOES_NOT_EXIST, $this->decode(serialize(new Bomb())));
     }
 
     public function testPaddedPayloadStaysAString(): void
