@@ -173,7 +173,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     /**
      * @dataProvider invalidTEKeysSingle
      *
-     * @param mixed $key
+     * @param string $key
      */
     #[DataProvider('invalidTEKeysSingle')]
     public function testGetInvalidTEKeys($key): void
@@ -189,7 +189,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     /**
      * @dataProvider invalidTEKeys
      *
-     * @param mixed $key
+     * @param string $key
      */
     #[DataProvider('invalidTEKeys')]
     public function testGetMultipleInvalidTEKeys($key): void
@@ -217,7 +217,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     /**
      * @dataProvider invalidTEKeysSingle
      *
-     * @param mixed $key
+     * @param string $key
      */
     #[DataProvider('invalidTEKeysSingle')]
     public function testSetInvalidTEKeys($key): void
@@ -233,7 +233,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     /**
      * @dataProvider invalidTEKeysSingle
      *
-     * @param mixed $key
+     * @param string $key
      */
     #[DataProvider('invalidTEKeysSingle')]
     public function testHasInvalidTEKeys($key): void
@@ -249,7 +249,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     /**
      * @dataProvider invalidTEKeysSingle
      *
-     * @param mixed $key
+     * @param string $key
      */
     #[DataProvider('invalidTEKeysSingle')]
     public function testDeleteInvalidTEKeys($key): void
@@ -267,7 +267,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
      *
      * @dataProvider invalidTEKeys
      *
-     * @param mixed $key
+     * @param string $key
      */
     #[DataProvider('invalidTEKeys')]
     public function testDeleteMultipleInvalidTEKeys($key): void
@@ -295,7 +295,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     /**
      * @dataProvider invalidTtl
      *
-     * @param mixed $ttl
+     * @param int|null $ttl
      */
     #[DataProvider('invalidTtl')]
     public function testSetInvalidTtl($ttl): void
@@ -322,7 +322,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     /**
      * @dataProvider invalidTtl
      *
-     * @param mixed $ttl
+     * @param int|null $ttl
      */
     #[DataProvider('invalidTtl')]
     public function testSetMultipleInvalidTtl($ttl): void
