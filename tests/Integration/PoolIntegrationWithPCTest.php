@@ -64,7 +64,7 @@ class PoolIntegrationWithPCTest extends CachePoolTest
      *
      * Data provider for invalid array keys.
      *
-     * @return list<array{string}>
+     * @return non-empty-list<array<int, string>>
      */
     public static function invalidKeys(): array
     {
