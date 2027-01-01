@@ -8,6 +8,8 @@ use LLegaz\Cache\Entry\CacheEntry;
 use LLegaz\Cache\RedisEnhancedCache;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
+use LLegaz\Cache\Exception\InvalidKeyException;
+
 
 /**
  * PSR-6 implementation - Underlying Redis data type used is <b>HASH</b>
@@ -186,7 +188,7 @@ class CacheEntryPool implements CacheItemPoolInterface
      * @param string[] $keys
      *   An indexed array of keys of items to retrieve.
      *
-     * @throws \InvalidArgumentException
+     * @throws \Psr\Cache\InvalidArgumentException
      *   If any of the keys in $keys are not a legal value a \Psr\Cache\InvalidArgumentException
      *   MUST be thrown.
      *
@@ -198,6 +200,12 @@ class CacheEntryPool implements CacheItemPoolInterface
      */
     public function getItems(array $keys = []): iterable
     {
+        if (empty($keys)) {
+            throw new InvalidKeyException('Invalid Parameter');
+        }
+        if (count($keys) === 1) {
+            return [$this->getItem($keys[0])];
+        }
         $items = [];
         $values = $this->cache->fetchFromPool($keys, $this->poolName);
 
@@ -224,7 +232,7 @@ class CacheEntryPool implements CacheItemPoolInterface
             }
             if (!$item) {
                 $item = new CacheEntry($key);
-                if (isset($values[$key]) && $this->cache->exist($values[$key])) {
+                if (is_array($values) && isset($values[$key]) && $this->cache->exist($values[$key])) {
                     $item->set($values[$key]);
                     $item->hit();
                 }
