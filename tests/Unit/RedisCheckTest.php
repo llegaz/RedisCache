@@ -9,7 +9,7 @@ use LLegaz\Redis\RedisClientInterface;
 
 /**
  * Print first in CLI...
- * 
+ *
  * @author Laurent LEGAZ <laurent@legaz.eu>
  */
 class RedisCheckTest extends \LLegaz\Redis\Tests\RedisAdapterTestBase
