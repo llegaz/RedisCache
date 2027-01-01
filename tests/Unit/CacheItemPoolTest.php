@@ -147,8 +147,9 @@ class CacheItemPoolTest extends TestCase
 
         $found = [];
         foreach ($this->pool->getItems(['hit', 'miss']) as $key => $item) {
-            self::assertSame((string) $key, $item->getKey());
-            $found[$key] = $item->isHit();
+            $name = $item->getKey();
+            self::assertSame($name, $key);
+            $found[$name] = $item->isHit();
         }
 
         self::assertEquals(['hit' => true, 'miss' => false], $found);
@@ -424,10 +425,47 @@ class CacheItemPoolTest extends TestCase
         self::assertFalse($this->pool->deleteItems(['key']));
     }
 
+    private function toStr(mixed $value): string
+    {
+        if (!is_scalar($value) && !$value instanceof \Stringable) {
+            self::fail('Expected a stringable Redis argument');
+        }
+
+        return (string) $value;
+    }
+
+    private function toInt(mixed $value): int
+    {
+        if (!is_numeric($value)) {
+            self::fail('Expected a numeric Redis argument');
+        }
+
+        return (int) $value;
+    }
+
+    /** @return array<mixed> */
+    private function toArray(mixed $value): array
+    {
+        if (!is_array($value)) {
+            self::fail('Expected an array Redis argument');
+        }
+
+        return $value;
+    }
+
+    /** @return array<string, string> */
+    private function hash(string $key): array
+    {
+        $value = $this->store[$key] ?? [];
+
+        return is_array($value) ? $value : [];
+    }
+
     /**
      * @todo class/trait this big function
+     *
+     * @param array<mixed> $args
      */
-    /** @param array<mixed> $args */
     private function fakeRedis(string $command, array $args): mixed
     {
         if (in_array(strtolower($command), $this->failingCommands, true)) {
@@ -448,57 +486,70 @@ class CacheItemPoolTest extends TestCase
             case 'mget':
                 $keys = is_array($args[0]) ? $args[0] : $args;
 
-                return array_map(fn ($k) => $this->store[$k] ?? null, array_values($keys));
+                return array_map(fn ($k) => $this->store[$this->toStr($k)] ?? null, array_values($keys));
             case 'set':
-                $this->store[$key] = (string) $args[1];
+                $this->store[$key] = $this->toStr($args[1]);
                 unset($this->expiries[$key]);
-                $unit = strtoupper((string) ($args[2] ?? ''));
+                $unit = strtoupper($this->toStr($args[2] ?? ''));
                 if ($unit === 'EX' || $unit === 'PX') {
-                    $this->expiries[$key] = time() + (int) ($unit === 'EX' ? $args[3] : $args[3] / 1000);
+                    $ttl = $this->toInt($args[3]);
+                    $this->expiries[$key] = time() + ($unit === 'EX' ? $ttl : intdiv($ttl, 1000));
                 }
 
                 return $ok;
             case 'setex':
-                $this->store[$key] = (string) $args[2];
-                $this->expiries[$key] = time() + (int) $args[1];
+                $this->store[$key] = $this->toStr($args[2]);
+                $this->expiries[$key] = time() + $this->toInt($args[1]);
 
                 return $ok;
             case 'mset':
-                foreach ($args[0] as $k => $v) {
-                    $this->store[$k] = (string) $v;
-                    unset($this->expiries[$k]);
+                foreach ($this->toArray($args[0]) as $k => $v) {
+                    $this->store[(string) $k] = $this->toStr($v);
+                    unset($this->expiries[(string) $k]);
                 }
 
                 return $ok;
             case 'hget':
-                return $this->store[$key][$args[1]] ?? null;
+                return $this->hash($key)[$this->toStr($args[1])] ?? null;
             case 'hmget':
-                return array_map(fn ($f) => $this->store[$key][$f] ?? null, array_values($args[1]));
+                $hash = $this->hash($key);
+
+                return array_map(
+                    fn ($f) => $hash[$this->toStr($f)] ?? null,
+                    array_values($this->toArray($args[1]))
+                );
             case 'hset':
-                $isNew = !isset($this->store[$key][$args[1]]);
-                $this->store[$key][$args[1]] = (string) $args[2];
+                $hash = $this->hash($key);
+                $field = $this->toStr($args[1]);
+                $isNew = !isset($hash[$field]);
+                $hash[$field] = $this->toStr($args[2]);
+                $this->store[$key] = $hash;
 
                 return (int) $isNew;
             case 'hmset':
-                foreach ($args[1] as $field => $v) {
-                    $this->store[$key][$field] = (string) $v;
+                $hash = $this->hash($key);
+                foreach ($this->toArray($args[1]) as $field => $v) {
+                    $hash[(string) $field] = $this->toStr($v);
                 }
+                $this->store[$key] = $hash;
 
                 return $ok;
             case 'hexists':
-                return (int) isset($this->store[$key][$args[1]]);
+            case 'sismember':
+                return (int) isset($this->hash($key)[$this->toStr($args[1])]);
             case 'exists':
                 return (int) isset($this->store[$key]);
             case 'expire':
                 if (!isset($this->store[$key])) {
                     return 0;
                 }
-                $this->expiries[$key] = time() + (int) $args[1];
+                $this->expiries[$key] = time() + $this->toInt($args[1]);
 
                 return 1;
             case 'del':
                 $count = 0;
                 foreach (is_array($args[0]) ? $args[0] : $args as $k) {
+                    $k = $this->toStr($k);
                     $count += (int) isset($this->store[$k]);
                     unset($this->store[$k], $this->expiries[$k]);
                 }
@@ -511,43 +562,39 @@ class CacheItemPoolTest extends TestCase
                 return $ok;
             case 'hdel':
             case 'srem':
+                $hash = $this->hash($key);
                 $count = 0;
                 foreach (is_array($args[1]) ? $args[1] : array_slice($args, 1) as $field) {
-                    $count += (int) isset($this->store[$key][$field]);
-                    unset($this->store[$key][$field]);
+                    $field = $this->toStr($field);
+                    $count += (int) isset($hash[$field]);
+                    unset($hash[$field]);
                 }
-                if (($this->store[$key] ?? null) === []) {
-                    unset($this->store[$key], $this->expiries[$key]);
+                if ($count > 0) {
+                    $this->store[$key] = $hash;
+                    if ($hash === []) {
+                        unset($this->store[$key], $this->expiries[$key]);
+                    }
                 }
 
                 return $count;
             case 'hgetall':
                 return $this->store[$key] ?? [];
             case 'hkeys':
-                $fields = $this->store[$key] ?? [];
-                $fields = is_array($fields) ? $fields : [];
-
-                return array_map('strval', array_keys($fields)); 
+            case 'smembers':
+                return array_map('strval', array_keys($this->hash($key)));
             case 'hlen':
-                $fields = $this->store[$key] ?? [];
-                $fields = is_array($fields) ? $fields : [];
-
-                return count($fields);
+                return count($this->hash($key));
             case 'sadd': // un set = tableau membre => '1'
+                $hash = $this->hash($key);
                 $count = 0;
                 foreach (is_array($args[1]) ? $args[1] : array_slice($args, 1) as $member) {
-                    $count += (int) !isset($this->store[$key][$member]);
-                    $this->store[$key][$member] = '1';
+                    $member = $this->toStr($member);
+                    $count += (int) !isset($hash[$member]);
+                    $hash[$member] = '1';
                 }
+                $this->store[$key] = $hash;
 
                 return $count;
-            case 'smembers':
-                $members = $this->store[$key] ?? [];
-                $members = is_array($members) ? $members : [];
-
-                return array_map('strval', array_keys($members));
-            case 'sismember':
-                return (int) isset($this->store[$key][$args[1]]);
             case 'ttl': // -2 : clé absente, -1 : sans expiration
                 if (!isset($this->store[$key])) {
                     return -2;
