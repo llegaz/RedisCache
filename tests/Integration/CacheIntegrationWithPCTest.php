@@ -65,7 +65,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
     /**
      * Data provider for invalid cache keys.
      *
-     * @return list<array{string}>
+     * @return non-empty-list<array<int, string>>
      */
     public static function invalidKeys(): array
     {
@@ -113,7 +113,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
      *  more TypeError on single operation method (declared with string arguments)
      * @see Psr\SimpleCache\CacheInterface
      *
-     * @return list<array{mixed}>
+     * @return non-empty-list<array<int, string>>
      */
     public static function invalidTEKeysSingle(): array
     {

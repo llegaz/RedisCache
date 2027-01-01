@@ -524,9 +524,15 @@ class CacheItemPoolTest extends TestCase
             case 'hgetall':
                 return $this->store[$key] ?? [];
             case 'hkeys':
-                return array_map('strval', array_keys($this->store[$key] ?? []));
+                $fields = $this->store[$key] ?? [];
+                $fields = is_array($fields) ? $fields : [];
+
+                return array_map('strval', array_keys($fields)); 
             case 'hlen':
-                return count($this->store[$key] ?? []);
+                $fields = $this->store[$key] ?? [];
+                $fields = is_array($fields) ? $fields : [];
+
+                return count($fields);
             case 'sadd': // un set = tableau membre => '1'
                 $count = 0;
                 foreach (is_array($args[1]) ? $args[1] : array_slice($args, 1) as $member) {
@@ -536,7 +542,10 @@ class CacheItemPoolTest extends TestCase
 
                 return $count;
             case 'smembers':
-                return array_map('strval', array_keys($this->store[$key] ?? []));
+                $members = $this->store[$key] ?? [];
+                $members = is_array($members) ? $members : [];
+
+                return array_map('strval', array_keys($members));
             case 'sismember':
                 return (int) isset($this->store[$key][$args[1]]);
             case 'ttl': // -2 : clé absente, -1 : sans expiration

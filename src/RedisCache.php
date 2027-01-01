@@ -255,7 +255,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
         $values = [];
 
         try {
-            /** @var array<string, string> $values */
+            /** @var array<string, mixed> $values */
             $values = $this->getRedis()->mget($keys);
             foreach ($values as &$value) {
                 if (!is_string($value)) {
