@@ -237,9 +237,13 @@ class RedisEnhancedCache extends RedisCache
                     default:
                         $this->checkKeysValidity($key);
                         $this->begin();
+                        /**
+                         * @todo adapt RedisAdapter class to call unified method (e.g mget, hmget) returning array type
+                         */
+                        $raw = $this->getRedis()->hmget($pool, $key);
                         $data = array_combine(
                             array_values($key),
-                            array_values($this->getRedis()->hmget($pool, $key))
+                            array_values(is_array($raw) ? $raw : [])
                         );
                         foreach ($data as $key => $value) {
                             if (is_string($value)) {
@@ -369,7 +373,12 @@ class RedisEnhancedCache extends RedisCache
         $this->begin();
 
         try {
-            $redisResponse = call_user_func_array([$this->getRedis(), 'hdel'], $params);
+            /**
+             * @todo same we need RedisAdapter class rework
+             */
+            /** @var callable(mixed...): mixed $hdel */
+            $hdel = [$this->getRedis(), 'hdel'];
+            $redisResponse = call_user_func_array($hdel, $params);
         } catch (\Exception $e) {
             $redisResponse = false;
             $this->formatException($e);
