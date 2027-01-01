@@ -13,6 +13,7 @@ namespace Tests\Functional;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use LLegaz\Cache\RedisEnhancedCache;
 
 /**
  * Bac à sable fonctionnel pour tester rapidement du code comme en CLI.
@@ -24,8 +25,8 @@ final class SandboxFunctionalTest extends TestCase
     public function playground(): void
     {
         $this->expectNotToPerformAssertions();
-        $rec = (new \LLegaz\Cache\RedisEnhancedCache());
-        $rec = (new \LLegaz\Cache\RedisEnhancedCache())->setAllKeysToStringFlag();
+        $rec = (new RedisEnhancedCache());
+        $rec = (new RedisEnhancedCache())->setAllKeysToStringFlag();
         $return = $rec->storeToPool(['fooo', 'baar']);
         $this->log($return == 1 ? '' : 'x');
         $return = $rec->storeToPool(['fooo']);
@@ -41,12 +42,11 @@ final class SandboxFunctionalTest extends TestCase
             $return = $rec->getRedis()->hmset('test', ['fooo', 'baar']);
             $this->log($return == 1 ? '' : 'x');
         }
-
     }
 
     public function testStoreToPoolWithInvalidKeyException(): void
     {
-        $rec = new \LLegaz\Cache\RedisEnhancedCache();
+        $rec = new RedisEnhancedCache();
         $this->expectException(\LLegaz\Cache\Exception\InvalidKeyException::class);
         $return = $rec->storeToPool(['%=%=% item does not exist %=%=%' => 'fooo']);
         $this->log($return);
@@ -54,10 +54,24 @@ final class SandboxFunctionalTest extends TestCase
 
     public function testStoreToPoolWithInvalidArgumentException(): void
     {
-        $rec = new \LLegaz\Cache\RedisEnhancedCache();
+        $rec = new RedisEnhancedCache();
         $this->expectException(\LLegaz\Cache\Exception\InvalidArgumentException::class);
         $return = $rec->storeToPool(['fooo' => '%=%=% item does not exist %=%=%', 'baar' => '%=%=% item does not exist %=%=%']);
         $this->log($return);
+    }
+
+    public function testPoolGetItemsSingleKey(): void
+    {
+        $rec = new RedisEnhancedCache();
+        $expected = 'gobelin+dwarf=gwarf';
+        $cachePool = new \LLegaz\Cache\Pool\CacheEntryPool($rec);
+        $gwarf = $cachePool->getItem('gwarf');
+        $gwarf->set($expected);
+        $cachePool->save($gwarf);
+        $items = $cachePool->getItems(['gwarf']);
+        foreach ($items as $item) {
+            $this->assertSame($expected, $item->get());
+        }
     }
 
     private function log(mixed ...$vars): void
