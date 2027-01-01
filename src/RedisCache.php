@@ -555,23 +555,24 @@ class RedisCache extends RedisAdapter implements CacheInterface
     }
 
     /**
-     * value is either a serialized thing as a string or directly a string
-     * or false if not set correctly(empty or null string) but this case
-     * <b>SHOULD</b> be handled beforehand
+     * Restores the original value of a cached payload: either a raw string or a
+     * serialized value. Missing keys MUST be handled by the caller.
      *
-     * @param string $value
-     * @return bool
+     * @todo optional allowed_classes, to harden against forged payloads written
+     *       directly to Redis:
+     *       <code>unserialize($value, ['allowed_classes' => [User::class, DateTimeImmutable::class]])</code>
+     *
+     * @param string $value raw cached payload
+     * @param-out mixed $value original type restored if the payload was serialized
+     *
+     * @return mixed the restored value, or self::DOES_NOT_EXIST if unserialize() threw
      */
     protected function setCorrectValue(string &$value): mixed
     {
-        /**
-         * @todo refactor to manage allowed classes like: (could be a nice feature for high needs in security 
-         *       apps but this fix normally make injection less probable ?)
-         *  <code>unserialize($payload, ['allowed_classes' => [User::class, DateTimeImmutable::class]])</code>
-         */
         if (!$this->looksSerialized($value)) {
             return $value; // raw
         }
+
         try {
             $tmp = @unserialize($value);
         } catch (\Throwable $t) {

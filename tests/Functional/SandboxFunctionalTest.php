@@ -32,7 +32,7 @@ final class SandboxFunctionalTest extends TestCase
         $this->log($return == 1 ? '' : 'x');
 
         /**
-         * @todo typical scenario about why our RedisAdapter class should carry 
+         * @todo typical scenario about why our RedisAdapter class should carry
          *       simple redis command like <code>hset</code> or <code>hmset</code> !
          */
         if (defined('LLEGAZ_DEBUG') && LLEGAZ_DEBUG) {

@@ -80,4 +80,26 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
         // Verify no side effects (cache not flushed)
         $this->assertEquals('chirp', $this->pool->getItem('canary')->get());
     }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function values(): iterable
+    {
+        yield 'serialized object' => ['O:8:"stdClass":0:{}'];
+        yield 'object with leading space' => [' O:8:"stdClass":0:{}'];
+        yield 'serialized false' => ['b:0;'];
+        yield 'serialized null' => ['N;'];
+        yield 'false positive' => ['a: see below'];
+        yield 'truncated' => ['a:2:{'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('values')]
+    public function testRoundTrip(mixed $value): void
+    {
+        $cache = new SUT();
+        $cache->set('k', $value);
+
+        self::assertSame(serialize($value), serialize($cache->get('k')));
+    }
 }
