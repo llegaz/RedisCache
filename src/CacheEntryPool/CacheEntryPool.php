@@ -153,6 +153,7 @@ class CacheEntryPool implements CacheItemPoolInterface
          */
         $item = null;
         if ($this->isDeferred($key)) {
+            /** @var CacheEntry $item */
             $item = clone $this->deferredItems[$key];
             if ($item->isExpired()) {
                 /**
@@ -207,6 +208,7 @@ class CacheEntryPool implements CacheItemPoolInterface
              */
             $item = null;
             if ($this->isDeferred($key)) {
+                /** @var CacheEntry $item */
                 $item = clone $this->deferredItems[$key];
                 if ($item->isExpired()) {
                     /**
