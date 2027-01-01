@@ -49,7 +49,7 @@ class CacheEntryPool implements CacheItemPoolInterface
      */
     private readonly string $poolName;
 
-    /** @var array<string, mixed> */
+    /** @var array<string, CacheItemInterface> */
     private array $deferredItems = [];
 
     /**
@@ -200,14 +200,14 @@ class CacheEntryPool implements CacheItemPoolInterface
      */
     public function getItems(array $keys = []): iterable
     {
-        if (empty($keys)) {
-            throw new InvalidKeyException('Invalid Parameter');
-        }
-        if (count($keys) === 1) {
-            return [$this->getItem($keys[0])];
-        }
         $items = [];
         $values = $this->cache->fetchFromPool($keys, $this->poolName);
+        if (!is_array($values) && count($keys)) {
+            if (count($keys) !== 1) {
+                throw new \RuntimeException('CacheEntryPool::getItems problem');
+            }
+            $values = [$keys[0] => $values];
+        }
 
         foreach ($keys as $key) {
             /**
@@ -232,7 +232,7 @@ class CacheEntryPool implements CacheItemPoolInterface
             }
             if (!$item) {
                 $item = new CacheEntry($key);
-                if (is_array($values) && isset($values[$key]) && $this->cache->exist($values[$key])) {
+                if (isset($values[$key]) && $this->cache->exist($values[$key])) {
                     $item->set($values[$key]);
                     $item->hit();
                 }
@@ -268,7 +268,9 @@ class CacheEntryPool implements CacheItemPoolInterface
     public function hasItem(string $key): bool
     {
         if ($this->isDeferred($key)) {
-            if ($this->deferredItems[$key]->isExpired()) {
+            /** @var CacheEntry $item */
+            $item = $this->deferredItems[$key];
+            if ($item->isExpired()) {
                 /**
                  *  if item is expired we should handle the item deletion (expiration)
                  *  from the real pool in a future commit
