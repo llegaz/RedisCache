@@ -35,8 +35,6 @@ final class SetCorrectValueTest extends TestCase
         return $method->invokeArgs($cache, [&$value]);
     }
 
-
-
     public function testNeverThrows(): void
     {
         self::assertSame(RedisCache::DOES_NOT_EXIST, $this->decode(serialize(new Bomb())));

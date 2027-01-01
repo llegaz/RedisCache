@@ -47,7 +47,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, ${{ matrix.adapter == 'phpredis' && 'redis' || ':opcache, :redis' }}
+          extensions: mbstring, ${{ matrix.adapter == 'phpredis' && 'redis' || ':redis' }}
           coverage: none
           tools: composer:v2
 
