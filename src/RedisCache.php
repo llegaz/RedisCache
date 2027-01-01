@@ -419,6 +419,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
      *
      * @param mixed $key
      * @param mixed $value
+     * @param-out string $value
      * @return void
      * @throws \InvalidArgumentException
      */
@@ -451,6 +452,7 @@ class RedisCache extends RedisAdapter implements CacheInterface
      * @todo check special cases (or special implementation) when key isn't a string ? (or not)
      *
      * @param mixed $key
+     * @param-out string $key
      * @return void
      * @throws \InvalidArgumentException
      */

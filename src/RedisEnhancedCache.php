@@ -170,7 +170,7 @@ class RedisEnhancedCache extends RedisCache
         } elseif ($cnt === 1) {
             $key = array_key_first($values);
             $value = $values[$key];
-            if ($value !== null) {
+            if (is_string($value)) {
 
                 /**
                  * hset should returns the number of fields stored for a single key
@@ -197,8 +197,12 @@ class RedisEnhancedCache extends RedisCache
      * - Missing values are marked with DOES_NOT_EXIST constant
      * - Array results maintain key association from input
      *
-     *
-     * @param int|string|object|array<mixed> $key Single key or array of keys to retrieve from the pool
+     * -
+     *@todo probably rework keys management here (using $allKeysToString flag) to harmonize with the PSR-16 class
+     * -
+     * 
+     * 
+     * @param mixed $key Single key or array of keys to retrieve from the pool
      * @param string $pool the pool's name
      *
      * @return mixed Single value, associative array of values, or DOES_NOT_EXIST constant
@@ -378,6 +382,7 @@ class RedisEnhancedCache extends RedisCache
              */
             /** @var callable(mixed...): mixed $hdel */
             $hdel = [$this->getRedis(), 'hdel'];
+            /** @var int|bool $redisResponse */
             $redisResponse = call_user_func_array($hdel, $params);
         } catch (\Exception $e) {
             $redisResponse = false;
