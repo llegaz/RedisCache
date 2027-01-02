@@ -8,8 +8,6 @@ use LLegaz\Cache\Entry\CacheEntry;
 use LLegaz\Cache\RedisEnhancedCache;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
-use LLegaz\Cache\Exception\InvalidKeyException;
-
 
 /**
  * PSR-6 implementation - Underlying Redis data type used is <b>HASH</b>

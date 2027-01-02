@@ -200,8 +200,8 @@ class RedisEnhancedCache extends RedisCache
      * -
      *@todo probably rework keys management here (using $allKeysToString flag) to harmonize with the PSR-16 class
      * -
-     * 
-     * 
+     *
+     *
      * @param mixed $key Single key or array of keys to retrieve from the pool
      * @param string $pool the pool's name
      *
