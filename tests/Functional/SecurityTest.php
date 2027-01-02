@@ -82,7 +82,7 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{mixed}>
      */
     public static function values(): iterable
     {
