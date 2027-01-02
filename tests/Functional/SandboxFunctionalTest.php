@@ -31,6 +31,10 @@ final class SandboxFunctionalTest extends TestCase
         $this->log($return == 1 ? '' : 'x');
         $return = $rec->storeToPool(['fooo']);
         $this->log($return == 1 ? '' : 'x');
+        $return = $rec->storeToPool(['fooo' => null, 'baar' => null]);
+        $this->log($return == 1 ? '' : 'x');
+        $return = $rec->storeToPool(['fooo' => null]);
+        $this->log($return == 1 ? '' : 'x');
 
         /**
          * @todo typical scenario about why our RedisAdapter class should carry
