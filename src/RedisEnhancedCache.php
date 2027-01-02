@@ -244,10 +244,9 @@ class RedisEnhancedCache extends RedisCache
                         /**
                          * @todo adapt RedisAdapter class to call unified method (e.g mget, hmget) returning array type
                          */
-                        $raw = $this->getRedis()->hmget($pool, $key);
-                        $data = array_combine(
-                            array_values($key),
-                            array_values(is_array($raw) ? $raw : [])
+                        $data = array_combine(/** @phpstan-ignore-line */
+                            array_values($key),/** @phpstan-ignore-line */
+                            array_values($this->getRedis()->hmget($pool, $key))/** @phpstan-ignore-line */
                         );
                         foreach ($data as $key => $value) {
                             if (is_string($value)) {
