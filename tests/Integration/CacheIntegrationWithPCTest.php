@@ -113,7 +113,7 @@ class CacheIntegrationWithPCTest extends SimpleCacheTest
      *  more TypeError on single operation method (declared with string arguments)
      * @see Psr\SimpleCache\CacheInterface
      *
-     * @return non-empty-list<array<int, mixed>>
+     * @return non-empty-list<array<mixed>>
      */
     public static function invalidTEKeysSingle(): array
     {
