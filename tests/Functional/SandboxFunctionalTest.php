@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 namespace Tests\Functional;
 
+use LLegaz\Cache\RedisEnhancedCache;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use LLegaz\Cache\RedisEnhancedCache;
 
 /**
  * Bac à sable fonctionnel pour tester rapidement du code comme en CLI.
