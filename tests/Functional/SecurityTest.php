@@ -92,6 +92,13 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
         yield 'serialized null' => ['N;'];
         yield 'false positive' => ['a: see below'];
         yield 'truncated' => ['a:2:{'];
+        yield 'empty' => [''];
+        yield 'null bytes' => ["a\0b"];
+        yield 'false' => [false];
+        yield 'null' => [null];
+        yield 'zero' => [0];
+        yield 'infinite float' => [INF];
+        yield 'nested array' => [['a' => [new \stdClass()]]];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('values')]
